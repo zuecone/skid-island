@@ -33,4 +33,4 @@ function makeStats(carId,parts,opt={}){
  const L=carLevel(carId);S.dmg*=1+.04*L;S.maxhp+=4*L;
  if(!opt.bare)for(const p of PERKS)if(perk(p.id))p.fn(S,perk(p.id));
  for(const id in parts)for(let i=0;i<parts[id];i++)PART[id].fn&&PART[id].fn(S);
- if((opt.heat||0)>=8)S.maxhp-=20;S.maxhp=Math.max(20,Math.round(S.maxhp));return S}
+ S.maxhp+=opt.tough||0;if((opt.heat||0)>=8)S.maxhp-=20;S.maxhp=Math.max(20,Math.round(S.maxhp));return S}

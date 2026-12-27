@@ -85,8 +85,8 @@ const carById=id=>CARS.find(c=>c.id===id)||CARS[0];
 
 // Workshop: permanent upgrades bought with bolts
 const PERKS=[
- ['hull','Thicker panels','10 more starting health.',5,30,(S,l)=>S.maxhp+=10*l],
- ['plate','Body plating','6 more armour, refitted before every event.',5,35,(S,l)=>S.plate+=6*l],
+ ['hull','Thicker panels','12 more health, for good.',7,15,(S,l)=>S.maxhp+=12*l,1.4],
+ ['plate','Body plating','6 more armour, refitted before every event.',6,18,(S,l)=>S.plate+=6*l,1.4],
  ['guns','Oiled guns','Weapons do 5% more damage.',5,35,(S,l)=>S.dmg*=1+.05*l],
  ['tune','Fine tuning','Top speed and pull up 1.5%.',4,40,(S,l)=>{S.top*=1+.015*l;S.accel*=1+.015*l}],
  ['purse','Pocket money','Start each run with 30 scrap.',4,30,()=>{}],
@@ -96,7 +96,7 @@ const PERKS=[
  ['patch','Pit crew','Repair 4 health after every race.',4,40,()=>{}],
  ['maps','Route planner','One more event to choose from.',1,130,()=>{}],
  ['bolts','Bolt collector','Earn 10% more bolts.',5,40,()=>{}]
-].map(p=>({id:p[0],name:p[1],text:p[2],max:p[3],cost:p[4],fn:p[5]}));
+].map(p=>({id:p[0],name:p[1],text:p[2],max:p[3],cost:p[4],fn:p[5],up:p[6]||1.6}));
 
 // Heat: harder runs after your first win. Each level adds to the ones before it.
 const HEAT=['Normal','Enemies have 15% more health','Rivals are faster','Enemies hit 15% harder','Pit stops cost 25% more','Enemies have 30% more health','One less part to choose from','Bosses attack more often','Start with 20 less health','Enemies hit 30% harder','Everything at once: good luck'];

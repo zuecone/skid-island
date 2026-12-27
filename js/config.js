@@ -43,4 +43,7 @@ const SHIELD={at:[.67,.34],size:.13,cold:.12,max:15,surge:15};
 const LAPS={sprint:[112,3,5],brawl:[112,3,5],getaway:[80,2,4],trial:[95,3,4]};
 // Knockout: seconds before the first car goes, before the second, how much shorter each wait gets, and the shortest wait
 const KO=[26,17,1,12];
-const BUILD=12; // raise this with every balance change, so play data can be compared
+// Toughening up. win and boss: health added for the rest of the run after a passed event or a beaten boss (it is filled in too).
+// try: bolts for any run you did not give up, so even an early wreck pays towards the next upgrade
+const TOUGH={win:5,boss:15,try:14};
+const BUILD=13; // raise this with every balance change, so play data can be compared

@@ -33,7 +33,7 @@ const beamM=new THREE.Mesh(boxG(1,.5,1,0,0,.5),glowM({color:0xfff3b0,transparent
 let shots=[],zones=[],foes=[],gems=[],boss=null;
 function clearFight(){shots=[];zones=[];foes=[];gems=[];bolts.length=0;beamT=0;if(typeof aim!=='undefined')aimReset();if(boss){scene.remove(boss.g);boss.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}boss=null}
 function newPlayer(o){ // o: car, parts, guns, hp, heat, bare
- const S=makeStats(o.car,o.parts||{},{heat:o.heat,bare:o.bare});return{car:o.car,S,parts:o.parts||{},guns:(o.guns||[]).map(g=>({...g,cd:Math.random()*.5})),hp:Math.min(o.hp===undefined?S.maxhp:o.hp,S.maxhp),plate:S.plate,bare:!!o.bare,sp:0,shield:0,ramT:0,safe:0,taken:0,saw:0,flame:0,over:0}}
+ const S=makeStats(o.car,o.parts||{},{heat:o.heat,bare:o.bare,tough:o.tough});return{car:o.car,S,parts:o.parts||{},guns:(o.guns||[]).map(g=>({...g,cd:Math.random()*.5})),hp:Math.min(o.hp===undefined?S.maxhp:o.hp,S.maxhp),plate:S.plate,bare:!!o.bare,sp:0,shield:0,ramT:0,safe:0,taken:0,saw:0,flame:0,over:0}}
 
 // ───────────── Hurting things ─────────────
 const eachFoe=f=>{for(const o of foes)if(o.hp>0)f(o);for(const c of cars)if(c.foe&&!c.dead)f(c);if(boss&&boss.hp>0)f(boss)};

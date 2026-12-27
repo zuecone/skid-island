@@ -115,7 +115,7 @@ function buildWorld(def,wi,mirror){
  // start line and gantry
  const chk=canvasTex(128,32,x=>{for(let i=0;i<16;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)&1?'#16181b':'#f4f2ec';x.fillRect(i*8,j*8,8,8)}});
  {const sl=new THREE.Group(),lp=mesh(new THREE.PlaneGeometry(ROAD*2-.2,3.6),lam(0xffffff,{map:chk}),0,.1,0,false);lp.rotation.x=-Math.PI/2;lp.receiveShadow=true;sl.add(lp);for(const s of[-1,1])sl.add(mesh(new THREE.BoxGeometry(.6,8,.6),lam(0xc3c7ca),s*(ROAD+1.3),3.5,0));
-  for(const y of[7.1,8.3])sl.add(mesh(new THREE.BoxGeometry(ROAD*2+3,.22,.22),lam(0xc3c7ca),0,y,0));sl.add(mesh(new THREE.BoxGeometry(6,1.1,.3),lam(0xd8262c),0,7.7,0));put(sl,0,0)}
+  for(const y of[7.1,8.3])sl.add(mesh(new THREE.BoxGeometry(ROAD*2+3,.22,.22),lam(0xc3c7ca),0,y,0));sl.add(mesh(new THREE.BoxGeometry(6,1.1,.3),lam(0xd8262c),0,7.7,0));put(sl,0,0);world.userData.gantry=sl}
  // ── railway and train
  world.userData.train=null;
  if(rail!==undefined){const sl=[];for(let x=-240;x<240;x+=1.7)sl.push({x,y:1.02,z:rail});inst(new THREE.BoxGeometry(.6,.18,3.4),lam(0x5d4330),sl);add(new THREE.BoxGeometry(480,.4,5).translate(0,.75,rail),lam(snow?0xe4e9ec:0x8d8478));for(const s of[-.95,.95])world.add(mesh(new THREE.BoxGeometry(480,.18,.16),lam(0xb9bec2),0,1.18,rail+s,false));
