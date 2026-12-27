@@ -102,7 +102,7 @@ const PERKS=[
 const HEAT=['Normal','Enemies have 15% more health','Rivals are faster','Enemies hit 15% harder','Pit stops cost 25% more','Enemies have 30% more health','One less part to choose from','Bosses attack more often','Start with 20 less health','Enemies hit 30% harder','Everything at once: good luck'];
 
 // How each track is unlocked: [stat, amount, words]
-const TRACK_LOCK={palm:null,birch:null,cork:['races',4,'Finish 4 events'],neon:['bosses',1,'Beat your first boss'],pumpkin:['swarms',2,'Survive 2 swarms'],toy:['wins',6,'Win 6 events'],cinder:['bosses',4,'Beat 4 bosses'],moon:['runsWon',1,'Win a whole run'],hop:['tricks',5,'Land 5 tricks'],knot:['bosses',2,'Beat 2 bosses'],goat:['races',15,'Finish 15 events'],marble:['wins',12,'Win 12 events'],gen:['level',4,'Reach driver level 4']};
+const TRACK_LOCK={palm:null,birch:null,cork:['races',4,'Finish 4 events'],neon:['bosses',1,'Beat your first boss'],pumpkin:['swarms',2,'Survive 2 swarms'],toy:['wins',6,'Win 6 events'],cinder:['bosses',4,'Beat 4 bosses'],moon:['runsWon',1,'Win a whole run'],hop:['tricks',5,'Land 5 tricks'],knot:['bosses',2,'Beat 2 bosses'],goat:['races',15,'Finish 15 events'],marble:['wins',12,'Win 12 events'],bowl:['races',8,'Finish 8 events'],alley:['level',3,'Reach driver level 3'],tide:['bosses',1,'Beat your first boss'],frost:['wins',4,'Win 4 events'],eight:['races',12,'Finish 12 events'],sweet:['swarms',4,'Survive 4 swarms'],signal:['getaways',2,'Win 2 getaways'],fork:['bosses',3,'Beat 3 bosses'],gen:['level',4,'Reach driver level 4']};
 
 // Challenges: [id, name, words, stat, goal, bolts]
 const CHALLENGES=[

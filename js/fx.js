@@ -29,7 +29,7 @@ const patchM=new THREE.Mesh(patchG,new THREE.MeshBasicMaterial({vertexColors:tru
 let patchN=0;const patchCol=new THREE.Color();
 // The outline of a round patch, worked out once: a point in the middle and points around it, all on the road
 function patchShape(z,r,wobble){if(z.rim&&z.rimT===T)return z.rim;let k=0,b=1e9;for(let i=0;i<T.n;i++){const d=(T.P[i].x-z.x)**2+(T.P[i].z-z.z)**2+(T.H[i]-z.y)**2*4;if(d<b){b=d;k=i}}
- const D=T.D[k],dx=z.x-T.P[k].x,dz=z.z-T.P[k].z,s0=k+(dx*D[0]+dz*D[1])/2,d0=-dx*D[1]+dz*D[0],edge=ROAD-.15,at=(u,v)=>{let s=s0+u/2;const p0=roadAt(s,clamp(d0+v,-edge,edge));return T.ty[p0.k]==='g'||T.ty[(p0.k+1)%T.n]==='g'?roadAt(s0,clamp(d0,-edge,edge)):p0};
+ const D=T.D[k],dx=z.x-T.P[k].x,dz=z.z-T.P[k].z,s0=k+(dx*D[0]+dz*D[1])/2,d0=-dx*D[1]+dz*D[0],edge=T.W[k]-.15,at=(u,v)=>{let s=s0+u/2;const q=(Math.floor(s)%T.n+T.n)%T.n,eg=Math.min(T.W[q],T.W[(q+1)%T.n])-.15,p0=roadAt(s,clamp(d0+v,-eg,eg));return T.ty[p0.k]==='g'||T.ty[(p0.k+1)%T.n]==='g'?roadAt(s0,clamp(d0,-edge,edge)):p0};
  const c=at(0,0),l=[c.x,c.y,c.z],ph=z.x*3.1+z.z*1.7;for(let i=0;i<RIM;i++){const a=i/RIM*Math.PI*2,q=r*(wobble?1+.13*Math.sin(a*3+ph)+.09*Math.sin(a*5-ph*2):1),p=at(Math.cos(a)*q,Math.sin(a)*q);l.push(p.x,p.y,p.z)}z.rimT=T;return z.rim=l}
 function patchV(l,i,f,up,A){const j=patchN*3,c=patchN*4;for(let q=0;q<3;q++)patchP[j+q]=l[q]+(l[i*3+q]-l[q])*f;patchP[j+1]+=up;patchC[c]=patchCol.r;patchC[c+1]=patchCol.g;patchC[c+2]=patchCol.b;patchC[c+3]=A;patchN++}
 // from and to are parts of the full size: 0 to 1 fills it, .86 to 1 draws a ring

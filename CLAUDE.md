@@ -5,3 +5,5 @@
 - After a change, run the tests in `tests/`, and add one when you fix a bug.
 - Raise `BUILD` in `js/config.js` with every change to balance, so play data from different versions is not mixed up.
 - Plain JavaScript, no build step. The plan is to rebuild in Godot once the run is proven fun, so keep numbers and content in `js/data.js` and `js/config.js`, apart from the code that uses them.
+- Raise `VERSION` in `js/config.js` with every release and add a line to `CHANGELOG.md`. Fill in the commit of the version before it, so `tools/version.sh` can bring it back.
+- Kinds of track and road piece are listed in `docs/TRACKS.md`. Uncharted tracks with numbers below 1e10 must never change shape, because players keep them.

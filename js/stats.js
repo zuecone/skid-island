@@ -5,7 +5,7 @@
 let log=[];try{log=JSON.parse(localStorage.getItem('skid-island-log')||'[]')}catch(e){}
 let logDb=null,logBusy=false;const r1=v=>Math.round(v*10)/10,tidy=o=>{const q={};for(const k in o)if(o[k]>0)q[k]=r1(o[k]);return q};
 const keepLog=()=>{if(log.length>700)log=log.slice(-700);try{localStorage.setItem('skid-island-log',JSON.stringify(log))}catch(e){log=log.slice(-250)}};
-function note(o){if(save.stats===false||sim||window.__hold&&!window.__log)return;const at=Date.now();log.push({id:at.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(at).toISOString(),build:BUILD,...o});keepLog();syncLog()}
+function note(o){if(save.stats===false||sim||window.__hold&&!window.__log)return;const at=Date.now();log.push({id:at.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(at).toISOString(),build:BUILD,v:VERSION,...o});keepLog();syncLog()}
 async function syncLog(){if(!logDb||logBusy)return;logBusy=true;try{for(;;){const o=log.find(x=>!x.sent);if(!o)break;const{sent,...body}=o;await logDb.doc('plays/'+o.id).set(body);o.sent=1;keepLog()}}catch(e){/* not allowed or offline: the record stays here and is tried again later */}logBusy=false}
 if(window.claude&&window.claude.use)window.claude.use('db').then(d=>{logDb=d;syncLog()}).catch(()=>{});
 const newLog=()=>({in:{},out:{},last:'',jumps:0,bad:0,boosts:0,walls:0,falls:0,tips:[],t:0,frames:0,slow:0,dist:0,shield:0,armedAt:0,strips:0,locks:0,lockT:0,aimT:0,plate:0,hp0:P?Math.round(P.hp):0});

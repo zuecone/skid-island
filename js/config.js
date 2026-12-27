@@ -46,4 +46,6 @@ const KO=[26,17,1,12];
 // Toughening up. win and boss: health added for the rest of the run after a passed event or a beaten boss (it is filled in too).
 // try: bolts for any run you did not give up, so even an early wreck pays towards the next upgrade
 const TOUGH={win:5,boss:15,try:14};
-const BUILD=13; // raise this with every balance change, so play data can be compared
+// The version people see. Big.new things.fixes. See CHANGELOG.md, and tools/version.sh to go back to an old one.
+const VERSION='0.16.0';
+const BUILD=14; // raise this with every balance change, so play data can be compared

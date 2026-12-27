@@ -28,6 +28,7 @@ A bright, toy-like drift racer where every run turns your car into something rid
 - **Progress** unlocks variety first and power second. A weapon upgrade adds 8% damage, 32% at most. A new player with skill can win a run without the workshop.
 - **Every reward has a picture:** weapons, parts, cars, tracks and levels. Icons are one square badge in the colour of their rarity.
 - **Every event ends with bars filling up:** driver level, car level and the goals that moved.
+- **A track is built round one road piece** that changes how you drive it, such as ice, a fork or a tide. `docs/TRACKS.md` lists every kind, built and planned.
 - **Tracks need a surprise:** at least one jump, a boost strip and that place's own moving danger. Half the road is always open.
 - **A new theme** needs its own look, its own hazard and its own enemy before it counts as finished.
 
@@ -71,6 +72,7 @@ Normal is the real game. Relaxed is for a gentle time, Brutal for experts, and h
 - **In a race** the middle of the screen belongs to the road. Status sits in the corners. One message at a time.
 - **Camera:** fixed heading, tilted about 52 degrees. Other views are options, never needed.
 - **Motion:** short and springy, and off when the device asks for less motion.
+- **Show it, then say it.** Every event type has a moving picture, every road piece has a sign, and every map shows both. Yellow signs help you, pink ones hurt you. In every picture the car with the yellow arrow is you.
 - **Words:** plain and short. Say what to do, then why. No jargon without an entry in How to play.
 
 ## Built for every platform
@@ -116,3 +118,6 @@ Balance changes come from play data or from a player saying what they felt, neve
 | 2026-12-27 | **The look moved from toy to "realistic miniature":** real light and shadow, tarmac with grain, repairs and rubber, water, grandstands, tyre stacks and boards | Henry asked for more realism, along the lines of Circuit Superstars. The shapes stay simple and chunky, so the die-cast idea and reading the road from above still hold. We lose a little brightness. Simple graphics stay as an option, and are the default on phones |
 | 2026-12-27 | You toughen up: 5 health per passed event and 15 per boss for that run, cheaper permanent health and armour (up to 84 and 36), sold on the run over screen, and at least 14 bolts for any run not given up | Henry: longer races kill you too easily, and health or armour should build up over runs. Play data: two wrecks in a row, 1 bolt for the second, and no permanent upgrade ever bought. This stretches "variety first, power second", so the start stays as hard as before and heat stays the answer for strong cars |
 | 2026-12-27 | Paint has its own reflections and deeper colour, each finish looks clearly different, and its button shows the car in it | Henry found the finishes ugly. They all looked like the same pale plastic. The garage also hides the other cars and the finish gantry, which stood in front of the car |
+| 2026-12-27 | Road pieces: narrow, wide, fork, ice, tide, belts, banked bends, tunnels, crossroads and level crossings, with eight tracks and three themes built round them | Henry asked how many kinds of racetrack we can do. Twelve tracks shared one road shape, so more of them would not have felt different |
+| 2026-12-27 | Moving pictures for events, signs for road pieces, weather and twists, road calls at the top of the race, live stars, and the run drawn as a road | Henry asked for visual aids to show what is happening. The top middle of the race screen is now used, which bends "status sits in the corners". It is one small sign, only when something is close, and Options can turn it off |
+| 2026-12-27 | Version numbers, big.new things.fixes | Henry wants to be able to go back. It stays below 1.0 until the first Steam or iOS release |

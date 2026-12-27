@@ -10,7 +10,7 @@ function newRun(car,heat,daily){const diff=daily?1:meta.diff;const sd=daily||(Ma
 const dailySeed=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 function deal(){ // the events you can choose from next, and the shop
  const s=run.stage;run.cards=[];
- const pickTrack=()=>{const o=openTracks();if(trackOpen('gen')&&rr()<.3){const g=rr()*1e9|0,look=rpick(o).look;return{gen:g,look}}if(run.daily)return rpick(o).id;return rpick([...o,...keptTracks()].flatMap(t=>Array(meta.votes[t.id]>0?6:meta.votes[t.id]<0?1:3).fill(t.id)))},sky=t=>{const L=LOOKS[t.look||trackById(t).look];return rpick([...L.skies,L.skies[0]])};
+ const pickTrack=()=>{const o=openTracks();if(trackOpen('gen')&&rr()<.3){const g=1e10+(rr()*1e9|0),look=rpick(o).look;return{gen:g,look}}if(run.daily)return rpick(o).id;return rpick([...o,...keptTracks()].flatMap(t=>Array(meta.votes[t.id]>0?6:meta.votes[t.id]<0?1:3).fill(t.id)))},sky=t=>{const L=LOOKS[t.look||trackById(t).look];return rpick([...L.skies,L.skies[0]])};
  if(isBoss(s)){const order=rshuf(Object.keys(BOSSES)),k=order.find(b=>b!==run.lastBoss),t=pickTrack();run.cards=[{type:'boss',boss:k,track:t,wx:sky(t),reward:'boss'}]}
  else{const pool=s===0?['sprint','swarm','brawl','drift']:['sprint','brawl','knockout','swarm','hunt','getaway','drift','outrun','trial'],ty=rshuf(pool).filter(t=>t!==run.lastType),n=3+perk('maps'),rw=rshuf(['part','gun','part','scrap','repair','gun']);
   // always offer at least one fight
@@ -35,7 +35,7 @@ function gain(it){if(it.k==='gun'){const g=gunHave(it.id);if(it.evo){g.evo=1;pro
 function goEvent(i){note({kind:'choose',run:run.id,stage:run.stage,hp:Math.round(run.hp),offered:run.cards.map(q=>[q.type,q.danger?'danger':'',q.twist||'',q.reward].filter(Boolean).join(' ')),took:i});const c=run.cards[i],trk=typeof c.track==='object'?genTrack(c.track.gen,c.track.look):c.track;run.now=i;
  const pl=newPlayer({car:run.car,parts:run.parts,guns:run.guns,hp:run.hp,heat:run.heat,tough:run.tough});pl.sp=run.sp;pl.S.revive=Math.max(0,pl.S.revive-run.revUsed);
  startEvent({...c,track:trk,gen:typeof c.track==='object',depth:run.stage,heat:run.heat,diff:run.diff||0},pl,afterEvent);if(pl.S.nitroStart)me.boostStart=1}
-function afterEvent(r,e){const c=run.cards[run.now];let S=P.S;run.sp=P.sp;run.revUsed+=P.used||0;run.kills+=e.kills;run.lastType=e.type;const got=Math.round(e.scrap)+(r.ok?14+r.stars*12+run.stage*3:4);run.scrap+=got;
+function afterEvent(r,e){const c=run.cards[run.now];let S=P.S;run.sp=P.sp;run.revUsed+=P.used||0;run.kills+=e.kills;run.lastType=e.type;(run.hist=run.hist||[])[run.stage]=[e.type,r.ok?r.stars:0];const got=Math.round(e.scrap)+(r.ok?14+r.stars*12+run.stage*3:4);run.scrap+=got;
  if(r.wreck||P.hp<=0)return endRun(false,r);
  run.hp=P.hp;let note='';if(!r.ok){const d=Math.min(run.hp-1,16+run.stage*2);run.hp-=d;note='The car took '+Math.round(d)+' damage, and there is no reward this time.'}
  let grew=0;if(r.ok){const was=S.maxhp;run.tough=(run.tough||0)+(e.type==='boss'?TOUGH.boss:TOUGH.win);S=runStats();grew=Math.max(0,S.maxhp-was);run.hp=Math.min(S.maxhp,run.hp+grew)}

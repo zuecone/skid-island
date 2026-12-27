@@ -2,7 +2,7 @@
 // ───────────── Jumps: extra ramps, tricks in the air, and landings ─────────────
 const KL=4,KH=2.4,KW=2.5; // ramp length in samples, height, half width
 function placeKicks(){ // up to four small ramps on the straights, on one side of the road so you can choose
- const n=T.n,out=[],calmAt=i=>{for(let k=-6;k<=26;k++){const j=(i+k+n)%n;if(Math.abs(T.K[j])>.027||T.ty[j]==='g'||T.ty[j]==='d')return false}return true};
+ const n=T.n,out=[],calmAt=i=>{for(let k=-6;k<=26;k++){const j=(i+k+n)%n;if(Math.abs(T.K[j])>.027||!T.plain(j)||T.ty[j]==='g'||T.ty[j]==='d')return false}return true};
  for(let i=34;i<n-30;i++){if(T.gaps.some(J=>i>J.g-46&&i<J.l+22))continue;if(out.length&&i-out[out.length-1].k<62)continue;if(calmAt(i))out.push({k:i,off:out.length&1?-3.3:3.3})}
  T.kicks=out.slice(0,4);
  const top=canvasTex(64,128,x=>{x.fillStyle='#f59a23';x.fillRect(0,0,64,128);x.fillStyle='#23262b';for(let i=0;i<4;i++){x.beginPath();x.moveTo(6,30+i*32);x.lineTo(32,8+i*32);x.lineTo(58,30+i*32);x.lineTo(58,40+i*32);x.lineTo(32,18+i*32);x.lineTo(6,40+i*32);x.fill()}});
