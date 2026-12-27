@@ -5,7 +5,7 @@ function drawMapBase(){mb=document.createElement('canvas');mb.width=mb.height=22
 const dot=(o,r,c)=>{const[a,b]=mx([o.x,o.z]);mapc.beginPath();mapc.arc(a,b,r,0,7);mapc.fillStyle=c;mapc.fill();mapc.lineWidth=r>8?4:2;mapc.strokeStyle='#10303a';mapc.stroke()};
 function hud(dt){if(flashT>0&&(flashT-=dt)<=0)$('big').textContent='';hurtFlash=Math.max(0,hurtFlash-dt*3);$('ouch').style.opacity=hurtFlash*.6+(mode!=='brief'&&P.hp<P.S.maxhp*.25&&!me.dead?.25+.12*Math.sin(performance.now()/160):0);if(mode==='brief')return;coachStep(dt);if((hudT-=dt)>0)return;hudT=.08;
  const[a,b,c]=E.def.hud();$('pos').innerHTML=`${esc(a)}<small>${esc(b)}</small>`;$('info').textContent=c;
- $('hp').firstElementChild.style.width=clamp(P.hp/P.S.maxhp*100,0,100)+'%';$('hp').lastElementChild.textContent=Math.ceil(P.hp);$('hp').className=P.hp<P.S.maxhp*.3?'low':'';
+ $('hp').firstElementChild.style.width=clamp(P.hp/P.S.maxhp*100,0,100)+'%';$('hp').lastElementChild.textContent=Math.ceil(P.hp)+(P.plate>0?' +'+Math.ceil(P.plate):'');$('hp').children[1].style.width=clamp(P.plate/Math.max(1,P.S.plate)*100,0,100)+'%';$('hp').className=P.hp<P.S.maxhp*.3?'low':'';
  $('kmh').textContent=Math.round(Math.max(0,me.vf)*4.6);const i=$('bar').firstElementChild;i.style.width=(me.boost>0?Math.min(1,me.boost/P.S.boostTime):me.charge)*100+'%';$('unit').textContent=me.boost>0?'Boosting':me.charge>.45?'Let go!':me.charge>.02?'Drifting':'km/h';i.style.background=me.boost>0?'#f2543d':me.charge>.45?'#ffc93c':'#fff';
  const sp=$('spw'),full=P.sp>=1;sp.style.setProperty('--v',P.sp*100+'%');sp.classList.toggle('full',full);$('pS').classList.toggle('full',full);sp.lastElementChild.textContent=full?(showPads?'Special ready':'Press E'):SPECIALS[carById(P.car).sp][0];
  if(boss)$('bossbar').firstElementChild.style.width=clamp(boss.hp/boss.maxhp*100,0,100)+'%';
@@ -25,7 +25,7 @@ function tick(dt){
 
 // ───────────── Camera and drawing ─────────────
 const ct=new THREE.Vector3();let lift=0,orbit=0,snap=true,showT=0,wasNear=false;
-function draw(f,dt){
+function draw(f,dt){wearGuns();
  for(const c of cars){if(c.dead){c.m.visible=false;continue}const m=c.m,u=m.userData;m.position.set(lerp(c.px,c.x,f),lerp(c.py,c.y,f),lerp(c.pz,c.z,f));const tf=c.tr?c.tr.f:0;m.position.y+=tf?.9*(1-Math.cos(tf)):0;m.rotation.y=c.pa+wrap(c.a-c.pa)*f+(c.tr?c.tr.a:0);u.rx=lerp(u.rx||0,c.air?clamp(-c.vy*.03,-.35,.3):clamp(-Math.atan2(c.vy,Math.max(8,c.vf)),-.4,.4),.2);m.rotation.x=u.rx-tf;
   u.b.rotation.z=lerp(u.b.rotation.z,clamp(-c.w*c.vf*.0022,-.13,.13),.15);u.fr.forEach(w=>w.rotation.y=-c.steer*.45);u.roll+=c.vf*dt/.5;u.spin.forEach(w=>w.rotation.x=u.roll);u.fl.visible=c.boost>0;if(c.boost>0)u.fl.scale.set(1,1,.7+Math.random()*.6);u.bs.visible=!c.air;u.tl.color.set(c.brk||c.hand?0xff3a22:0x9c1c14);if(u.bar){const q=performance.now()/140&1;u.bar.children[0].material.color.set(q?0xff2a2a:0x4a1010);u.bar.children[1].material.color.set(q?0x10204a:0x3a7aff)}m.visible=!(c.blink&&(c.blink*10&1))}
  if(!me)return;const t=me.m.position,port=cam.aspect<1,menu=mode==='menu';
@@ -45,6 +45,6 @@ function draw(f,dt){
  const n=W.dark;beam.intensity=n?1.7:0;if(n){const s=Math.sin(me.m.rotation.y),k=Math.cos(me.m.rotation.y);beam.position.set(t.x-s*1,t.y+4.5,t.z-k*1);beam.target.position.set(t.x+s*22,t.y,t.z+k*22)}
  drawFight(dt);world.userData.sea.position.y=calm?0:Math.sin(performance.now()/1400)*.12;puffStep(paused?0:dt);weather(paused?0:dt,ct.x,Math.max(0,ct.y),ct.z);R.render(scene,cam)}
 let last=0,acc=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(mode==='race'&&!paused&&E.log){E.log.frames++;E.log.t2=(E.log.t2||0)+dt;if(dt>.034)E.log.slow++}padMenu(dt);if(!paused){acc+=dt*(mode==='race'&&me.air&&me.airT>.2&&!calm?.78:1); // big jumps play slightly slowed
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(mode==='race'&&!paused&&E.log){E.log.frames++;E.log.t2=(E.log.t2||0)+dt;if(dt>.034)E.log.slow++}padMenu(dt);if(!paused){stopT=Math.max(0,stopT-dt);acc+=dt*(stopT>0?.06:1)*(mode==='race'&&me.air&&me.airT>.2&&!calm?.78:1); // big jumps play slightly slowed
   while(acc>=DT){tick(DT);acc-=DT}}if(mode!=='menu')hud(dt);hum();music();draw(paused?1:acc/DT,dt)}
 backdrop();screens.home();addEventListener('gamepadconnected',()=>{lastIn='pad'});if(!window.__hold)requestAnimationFrame(frame);

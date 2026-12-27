@@ -31,4 +31,6 @@ const KINDS=[
   cab:[[-1.5,.78],[1.3,.8],[-.8,.56],[.1,.54],1.34]},
  {name:'Hot rod',paint:2,w:.55,tr:.96,blower:1,L:[-2,2.3],wb:[1.75,-1.25],body:[[-2,.8,.46,1,1.06],[-1.8,.92,.36,1.1,1.16],[-.9,.94,.34,1.08,1.16],[0,.8,.36,1,1.08],[.6,.6,.4,.98,1.06],[1.8,.5,.42,.92,.98],[2.2,.46,.46,.84,.88],[2.3,.42,.5,.8,.84]],
   cab:[[-1.6,.76],[.05,.72],[-1.35,.66],[-.3,.62],1.62]}];
-const BUILD=8; // raise this with every balance change, so play data can be compared
+// Aiming, in radians and seconds. cone: how far off the nose guns reach. wide: the same while drifting or boosting.
+const AIM={cone:.6,wide:1.15,range:46,lock:.75,driftLock:2,grace:.35,keep:.5,dmg:1.6,mark:.08};
+const BUILD=9; // raise this with every balance change, so play data can be compared

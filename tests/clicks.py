@@ -13,5 +13,6 @@ with game() as pg:
     if pg.locator('text=Continue run').count(): pg.click('text=Continue run'); print('resumed',s())
     pg.evaluate("ACT.home()")
     for t in ['Garage','Progress','Options']: pg.click(f'.tile >> text={t}'); print(t,s()); pg.click('text=Back')
-    pg.click('text=Your art'); print('art',pg.is_visible('#artP')); pg.click('#artOK'); pg.click('text=Quick race'); pg.click('.evs >> text=Swarm'); pg.click('text=Go >> nth=0'); pg.evaluate("botOn();play()"); print('quick done',s())
-    pg.evaluate("ACT.home();ACT.options()"); pg.click('text=Unlock everything'); print('all',pg.evaluate("openTracks().length+' '+CARS.filter(ownsCar).length")); print('errors',pg.errors)
+    pg.click('text=Your art'); print('art',pg.is_visible('#artP')); pg.click('#artOK'); pg.click('text=Quick race'); pg.click('.evs >> text=Swarm'); pg.click('[data-a=goQuick]'); pg.evaluate("botOn();play()"); print('quick done',s())
+    pg.evaluate("ACT.home();ACT.options()"); pg.click('text=Unlock everything'); print('all',pg.evaluate("openTracks().length+' '+CARS.filter(ownsCar).length"))
+    pg.evaluate("run=null;meta.run=null;meta.all=false;meta.bolts=700;meta.guns={};meta.load='';ACT.home()"); pg.click('.tile >> text=Armoury'); pg.click('.rack >> text=Big Bertha'); pg.click('text=Save up for this'); pg.click('text=Back'); print('goal',pg.inner_text('.goal').replace('\n',' ')); pg.click('.goal'); pg.click('.rack >> text=Popcorn gatling'); pg.click('text=Buy for'); print('bought',pg.inner_text('.mk').replace('\n',' '),pg.evaluate('[meta.bolts,meta.load]')); pg.click('text=Back'); pg.click('.hero'); pg.click('text=Start the run'); print('run starts with',pg.evaluate('run.guns[0].id')); print('errors',pg.errors)

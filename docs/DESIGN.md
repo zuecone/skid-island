@@ -9,7 +9,7 @@ A bright, toy-like drift racer where every run turns your car into something rid
 ### Five pillars
 
 1. **Drifting is the engine of everything.** Boosts, fire rate and specials all grow from it. A new feature should make drifting more useful, never less.
-2. **You drive, the guns shoot.** Weapons aim and fire by themselves. The player's hands stay on the car.
+2. **You aim with the car.** Point it at an enemy and the guns fire. Hold it there to lock on. Drifting widens the aim and locks faster. There is no aiming stick and no fire button.
 3. **Every event is a different question.** An event type must ask for a different way of driving, not only different enemies.
 4. **Hard but fair.** You can see what hit you and how to avoid it next time. Losing should make you want one more run.
 5. **Ready in seconds.** Start a run in two presses. Understand an event in five seconds.
@@ -18,10 +18,14 @@ A bright, toy-like drift racer where every run turns your car into something rid
 
 - **Buttons:** steer, drive, brake, drift, special. No sixth action. New moves reuse these in a new situation, as tricks in the air do.
 - **Length:** an event lasts 45 to 90 seconds, a run 15 to 20 minutes.
+- **Weapons** come in two kinds: strong ones that fire ahead, and all-round ones that cover your back. A good build has both.
+- **Every hit is felt:** the gun kicks, the enemy is knocked, a number shows, and a wreck throws pieces. Bigger guns do all of this more.
+- **Three things grow over time:** health, armour and weapons. Armour takes hits first and is refitted before every event.
+- **There is always something to save for.** The home screen and the end of a run show the next weapon and how close it is. A run should move that bar.
 - **Parts** should change what you do, not only a number. At least half of new parts must pass this test.
 - **Risk and reward:** the greedy line pays more and costs more. Tricks, ramps, danger cards and glass cannon all work this way.
 - **Every hit can be avoided** by driving well. No unavoidable damage and no hits from off screen without a warning.
-- **Progress** unlocks variety first and power second. A new player with skill can win a run without the workshop.
+- **Progress** unlocks variety first and power second. A weapon upgrade adds 8% damage, 32% at most. A new player with skill can win a run without the workshop.
 - **A new theme** needs its own look, its own hazard and its own enemy before it counts as finished.
 
 ### Difficulty
@@ -56,6 +60,7 @@ Normal is the real game. Relaxed is for a gentle time, Brutal for experts, and h
 | Ink | `#10303a` | Text |
 
   Rarity: grey, blue, purple, orange. Nothing else uses purple in menus.
+- **Weapons are the treasure.** They are the only things shown on a dark stage with coloured light behind them, and always as the real 3D model. The gun you own is the gun on your car.
 - **Type:** Bungee for titles, big numbers and main buttons. Barlow for everything else. Nothing under 13 px. Sentence case, not capitals.
 - **Shape:** rounded corners of 10 to 18 px, a solid drop edge under anything you can press, a kerb stripe on top of every panel.
 - **One main button per screen,** in red. Everything else is white or yellow.
@@ -84,9 +89,13 @@ Balance changes come from play data or from a player saying what they felt, neve
 | Date | Decision | Why |
 | --- | --- | --- |
 | 2026-12-27 | The fixed camera is the default | It matches the feel we are after. Chase views and distance are options |
-| 2026-12-27 | Weapons aim themselves | Steering, drifting and aiming at once is too much, above all on a phone |
+| 2026-12-27 | Weapons aimed themselves (replaced the same day, see below) | Steering, drifting and aiming at once is too much, above all on a phone |
 | 2026-12-27 | Runs of eight events replace the three-race cup | A run gives choices and a build |
 | 2026-12-27 | Tricks reuse steer and drift instead of a new button | Keeps five buttons |
 | 2026-12-27 | Normal became harder: top 3 instead of top 5, stronger enemies, no free repair | Henry found it too easy |
 | 2026-12-27 | Enemy shots are always pink or red | Orange and blue shots looked like the player's own |
 | 2026-12-27 | Menus use tarmac, kerbs and white cards | Beige buttons on a beige page were hard to read |
+| 2026-12-27 | **Pillar 2 changed:** you aim with the car, inside a cone, with a lock | Henry found shooting weak and asked for more precision. A narrow "directly behind" aim was tried first and rejected: in simulated fights it wrecked fewer cars than the cone in races and hunts, and reviewers of Death Rally disliked not hitting anything while turning. We gain skill and impact. We lose some ease, so the cone is wide and no button was added |
+| 2026-12-27 | Weapons are bought and upgraded for good in the Armoury, with three legendary ones | Reviewers call upgrades the main hook of Death Rally, and praise the permanent shop in Carmageddon: Rogue Shift |
+| 2026-12-27 | Armour is its own bar | Health, armour and weapons should each grow in a way you can see |
+| 2026-12-27 | Weapon cards are dark, not white | An exception to the white cards rule, so weapons feel special |

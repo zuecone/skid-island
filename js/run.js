@@ -6,7 +6,7 @@ function rr(){run.rs=run.rs+0x6D2B79F5>>>0;let t=run.rs;t=Math.imul(t^t>>>15,1|t
 const rpick=a=>a[rr()*a.length|0],rshuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rr()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const saveRun=()=>{meta.run=run;keep()};
 const runStats=()=>makeStats(run.car,run.parts,{heat:run.heat});
-function newRun(car,heat,daily){const diff=daily?1:meta.diff;const sd=daily||(Math.random()*4294967295>>>0);run={id:Date.now().toString(36),start:Date.now(),seed:sd,rs:sd,car,heat,diff,daily:daily||0,stage:0,parts:{},guns:[{id:carById(car).gun,l:1}],scrap:20+30*perk('purse'),rerolls:1+perk('reroll'),kills:0,bosses:0,sp:0,revUsed:0,fixes:0,cards:null,shop:null,offer:null};run.hp=runStats().maxhp;deal();saveRun()}
+function newRun(car,heat,daily){const diff=daily?1:meta.diff;const sd=daily||(Math.random()*4294967295>>>0);run={id:Date.now().toString(36),start:Date.now(),seed:sd,rs:sd,car,heat,diff,daily:daily||0,stage:0,parts:{},guns:[{id:daily?carById(car).gun:startGun(carById(car)),l:!daily&&gunMark(startGun(carById(car)))>=5?2:1}],scrap:20+30*perk('purse'),rerolls:1+perk('reroll'),kills:0,bosses:0,sp:0,revUsed:0,fixes:0,cards:null,shop:null,offer:null};run.hp=runStats().maxhp;deal();saveRun()}
 const dailySeed=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 function deal(){ // the events you can choose from next, and the shop
  const s=run.stage;run.cards=[];
@@ -25,7 +25,7 @@ const canEvo=g=>g.l>=4&&!g.evo&&run.parts[WEAPONS[g.id].evo[0]];
 function rollRar(boost){const L=runStats().luck+boost,w=RARITY.map((r,i)=>r[2]*Math.pow(1+L*.55,i));let t=rr()*w.reduce((a,b)=>a+b);for(let i=0;i<4;i++)if((t-=w[i])<=0)return i;return 0}
 function makeItem(kind,boost,skip=[],min=0){
  const evo=run.guns.find(canEvo);if(evo&&!skip.some(s=>s.evo)&&(kind==='gun'||rr()<.5))return{k:'gun',id:evo.id,evo:1};
- if(kind==='gun'){const S=runStats(),c=Object.keys(WEAPONS).filter(id=>gunOpen(id)&&!skip.some(s=>s.id===id)&&(gunHave(id)?gunHave(id).l<4:run.guns.length<S.slots));if(c.length){const w=c.map(id=>gunHave(id)?1.6:[1,.75,.45][WEAPONS[id].rar]);let t=rr()*w.reduce((a,b)=>a+b);for(let i=0;i<c.length;i++)if((t-=w[i])<=0)return{k:'gun',id:c[i]}}}
+ if(kind==='gun'){const S=runStats(),c=Object.keys(WEAPONS).filter(id=>gunOpen(id)&&!skip.some(s=>s.id===id)&&(gunHave(id)?gunHave(id).l<4:run.guns.length<S.slots));if(c.length){const w=c.map(id=>gunHave(id)?1.6:WEAPONS[id].legend?.5:[1,.75,.45][WEAPONS[id].rar]);let t=rr()*w.reduce((a,b)=>a+b);for(let i=0;i<c.length;i++)if((t-=w[i])<=0)return{k:'gun',id:c[i]}}}
  for(let q=0;q<14;q++){const r=Math.max(min,rollRar(boost)),c=PARTS.filter(p=>p.rar===r&&partOpen(p)&&(run.parts[p.id]||0)<p.max&&!skip.some(s=>s.id===p.id));if(c.length)return{k:'part',id:rpick(c).id}}
  const any=PARTS.filter(p=>partOpen(p)&&(run.parts[p.id]||0)<p.max&&!skip.some(s=>s.id===p.id));return any.length?{k:'part',id:rpick(any).id}:null}
 function makeOffer(kind,stars){const n=3+perk('choice')-(run.heat>=6?1:0),l=[];for(let i=0;i<n;i++){const it=makeItem(kind==='gun'?(i<2?'gun':'part'):kind==='boss'?(i===0?'gun':'part'):rr()<.22?'gun':'part',stars===3?1.1:stars===2?.4:0,l,kind==='rare'||kind==='boss'?1:0);if(it)l.push(it)}return l}

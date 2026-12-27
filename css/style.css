@@ -140,3 +140,21 @@ kbd{display:inline-block;font:800 14px/1.2 Barlow,sans-serif;background:var(--in
 .score>div .stars svg{width:44px}.score>div p{margin:4px 0 0;font-weight:700;font-size:17px}.why{font-size:15px}.pass{background:#3ecf8e;color:var(--ink);border-radius:8px;padding:5px 13px;font-weight:800}.pass.no{background:var(--coral);color:#fff}.st>span{font-weight:700}
 @media(min-width:760px){.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}.score>div p{max-width:220px}}
 #ui .st .hpb:has(b){height:24px}
+
+/* Weapons are the treasure of the game, so they get the dark stage and the light. See docs/DESIGN.md */
+#nums{position:fixed;inset:0;pointer-events:none;overflow:hidden}#nums span{position:absolute;left:0;top:0;font:400 19px/1 Bungee,Impact,sans-serif;color:#fff;-webkit-text-stroke:4px #10303a;paint-order:stroke fill;will-change:transform}#nums .lk{color:var(--sun);font-size:25px}
+#hp u{position:absolute;left:8px;top:2px;height:6px;max-width:calc(100% - 16px);background:#e3e8eb;border-radius:3px;box-shadow:0 1px 0 #10303a}
+.gp{display:block;width:100%;aspect-ratio:3/2;object-fit:contain}
+.show{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);max-width:1000px;margin:0 auto 16px;background:var(--tar);color:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #0c0e10}
+.stage{display:grid;place-items:center;padding:12px;background:radial-gradient(ellipse 60% 55% at 50% 52%,var(--r),transparent 100%),repeating-linear-gradient(115deg,#ffffff0a 0 3px,transparent 3px 26px)}.stage .gp{max-width:460px;filter:drop-shadow(0 16px 10px #0009)}
+.show.new .gp{animation:won .7s cubic-bezier(.2,1.5,.4,1)}@keyframes won{0%{transform:scale(.3) rotate(-14deg)}100%{transform:none}}
+.spec{padding:16px 20px 18px}#ui .spec>*{margin-left:0;margin-right:0;max-width:none}.spec h3{font:400 clamp(24px,4vw,36px)/1.05 Bungee,Impact,sans-serif;margin:4px 0 8px;color:#fff}.spec small{font-size:14px;font-weight:600}.spec p{color:#fff;margin:0 0 10px}.spec .nx{color:var(--sun);font-weight:600}
+.gbars{display:grid;grid-template-columns:72px minmax(0,1fr);gap:5px 10px;align-items:center;font-size:15px;font-weight:600;margin-bottom:12px}.gbars div{height:12px;background:#ffffff26;border-radius:4px;overflow:hidden}.gbars i{display:block;height:100%;background:var(--sun)}
+.mk{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}.pips{display:inline-flex;gap:4px}.pips i{width:16px;height:9px;border-radius:3px;background:#ffffff30}.pips .on{background:var(--sun)}
+.racks{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;max-width:1000px;margin:0 auto}
+#ui .rack{background:radial-gradient(ellipse 65% 50% at 50% 40%,color-mix(in srgb,var(--r) 55%,var(--tar)),var(--tar));color:#fff;padding:6px 8px 11px;display:grid;justify-items:center;gap:4px;text-align:center;box-shadow:0 4px 0 #0c0e10;border-bottom:4px solid var(--r)}#ui .rack[aria-pressed=true]{outline:4px solid var(--coral);outline-offset:1px}.rack b{font-size:15px}.rack small{font-size:14px;color:var(--sun);font-weight:700}.rack.off .gp{filter:brightness(.5) saturate(.6)}
+.purse{margin-left:auto;font-size:17px;color:var(--sun)}
+#ui .goal{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;width:100%;max-width:1000px;margin:0 auto 12px;padding:7px 14px 7px 8px;text-align:left;background:var(--tar);color:#fff;box-shadow:0 4px 0 #0c0e10}.goal>span{display:grid;gap:3px}.goal b{font:400 18px/1.1 Bungee,Impact,sans-serif}.goal small{font-size:14px;font-weight:600}.gline{display:block;height:12px;border-radius:5px;background:#ffffff26;overflow:hidden}.gline i{display:block;height:100%;background:var(--sun)}
+#ui .item.gun{background:radial-gradient(ellipse 80% 45% at 50% 24%,color-mix(in srgb,var(--r) 50%,var(--tar)),var(--tar));color:#fff;box-shadow:0 5px 0 #0c0e10}.item.gun .gp{height:92px;margin-bottom:4px}.item.gun i{color:var(--sun)}#ui .item.gun:disabled{background:#4a4d50;color:#fff}
+@media(max-width:700px){.show{grid-template-columns:1fr}.stage{padding:4px}.stage .gp{max-height:190px}.spec{padding:12px 16px 16px}.racks{grid-template-columns:repeat(3,minmax(0,1fr))}#ui .item.gun{grid-template-columns:none}}
+#ui .show button:not(.red){color:var(--ink)}

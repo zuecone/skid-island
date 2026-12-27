@@ -2,24 +2,28 @@
 // ───────────── Everything you can find, earn or unlock ─────────────
 const RARITY=[['Common','#7d8f96',60],['Rare','#2f7fd8',28],['Epic','#a24be0',10],['Legendary','#e08a00',3]];
 
-// Weapons aim themselves. lv is the driver level that adds them to the pool. evo: a part that supercharges them at level 4.
+// front: fires only at what is in front of the car. The others work all round. price: bolts to own it for good.
+// bars: damage, speed and range out of 10, for the Armoury. legend: only turns up in runs once you own it. lv is the driver level that adds them to the pool. evo: a part that supercharges them at level 4.
 const WEAPONS={
- pepper:{name:'Pepper gun',lv:1,rar:0,cd:.27,range:38,dmg:7,text:'Rapid shots at the nearest enemy.',evo:['trigger','Chilli storm']},
- scatter:{name:'Scatter horn',lv:1,rar:0,cd:.95,range:22,dmg:6,text:'A wide blast at close range.',evo:['bigshot','Foghorn']},
- rocket:{name:'Bottle rockets',lv:1,rar:1,cd:1.7,range:55,dmg:26,text:'Homing rockets that explode.',evo:['fuse','Fireworks finale']},
- mines:{name:'Mine layer',lv:2,rar:0,cd:1.5,range:99,dmg:44,text:'Drops mines behind you.',evo:['fuse','Carpet of doom']},
- saw:{name:'Saw halo',lv:3,rar:1,cd:0,range:6,dmg:13,text:'Blades circle your car.',evo:['spikes','Lawn mower']},
- flame:{name:'Tail burner',lv:4,rar:1,cd:.11,range:0,dmg:20,text:'Drifts and boosts leave fire behind you.',evo:['hot','Dragon tail']},
- arc:{name:'Arc coil',lv:6,rar:1,cd:1.05,range:26,dmg:15,text:'Lightning jumps between enemies.',evo:['charger','Thunderhead']},
- hubcap:{name:'Hubcap toss',lv:8,rar:1,cd:1.3,range:40,dmg:17,text:'A disc that cuts through everything, then comes back.',evo:['trigger','Frisbee night']},
- rail:{name:'Rail lance',lv:10,rar:2,cd:2.3,range:60,dmg:42,text:'A piercing beam straight ahead. Fires at once when you boost.',evo:['charger','Sunbeam']},
- bees:{name:'Bee box',lv:12,rar:2,cd:1.9,range:60,dmg:9,text:'Angry bees hunt on their own.',evo:['magnet','The whole hive']}};
+ pepper:{name:'Pepper gun',lv:1,rar:0,cd:.3,range:42,dmg:11,text:'Two quick barrels. Steady and reliable.',price:80,bars:[4, 8, 6],front:1,evo:['trigger','Chilli storm']},
+ scatter:{name:'Scatter horn',lv:1,rar:0,cd:.95,range:24,dmg:9,text:'A wide blast at close range. Knocks cars about.',price:120,bars:[7, 5, 3],front:1,evo:['bigshot','Foghorn']},
+ rocket:{name:'Bottle rockets',lv:1,rar:1,cd:1.7,range:55,dmg:32,text:'Homing rockets that explode.',price:240,bars:[7, 4, 9],front:1,evo:['fuse','Fireworks finale']},
+ mines:{name:'Mine layer',lv:2,rar:0,cd:1.5,range:99,dmg:44,text:'Drops mines behind you.',price:120,bars:[8, 4, 2],evo:['fuse','Carpet of doom']},
+ saw:{name:'Saw halo',lv:3,rar:1,cd:0,range:6,dmg:13,text:'Blades circle your car.',price:220,bars:[6, 8, 1],evo:['spikes','Lawn mower']},
+ flame:{name:'Tail burner',lv:4,rar:1,cd:.11,range:0,dmg:20,text:'Drifts and boosts leave fire behind you.',price:220,bars:[6, 7, 2],evo:['hot','Dragon tail']},
+ arc:{name:'Arc coil',lv:6,rar:1,cd:1.05,range:26,dmg:15,text:'Lightning jumps between enemies.',price:260,bars:[5, 6, 5],evo:['charger','Thunderhead']},
+ hubcap:{name:'Hubcap toss',lv:8,rar:1,cd:1.3,range:42,dmg:24,text:'A disc that cuts through everything, then comes back.',price:240,bars:[6, 5, 7],front:1,evo:['trigger','Frisbee night']},
+ rail:{name:'Rail lance',lv:10,rar:2,cd:2,range:60,dmg:78,text:'A beam that goes through everything ahead. Fires at once when you boost.',price:380,bars:[9, 2, 10],evo:['charger','Sunbeam']},
+ bees:{name:'Bee box',lv:12,rar:2,cd:1.9,range:60,dmg:9,text:'Angry bees hunt on their own.',price:380,bars:[6, 6, 9],evo:['magnet','The whole hive']},
+ corn:{name:'Popcorn gatling',lv:1,rar:2,legend:1,cd:.075,range:46,dmg:6.2,text:'Six barrels that spin up while you hold your aim, then never stop.',price:500,bars:[8,10,6],front:1,evo:['trigger','Blockbuster']},
+ bertha:{name:'Big Bertha',lv:1,rar:2,legend:1,cd:1.6,range:58,dmg:120,text:'One huge shell. Whatever it hits flies off the road.',price:800,bars:[10,2,8],front:1,evo:['bigshot','Even Bigger Bertha']},
+ ray:{name:'Sun cannon',lv:1,rar:2,legend:1,cd:2.4,range:56,dmg:11.5,text:'Lock on, and it burns a line of light through everything ahead.',price:1200,bars:[10,7,9],front:1,evo:['charger','High noon']}};
 
 // Parts change how the car drives and fights. S is the stat sheet.
 const PARTS=[
  ['trigger','Hair trigger',0,1,'Weapons fire 18% faster.',S=>S.rate*=1.18,4],
  ['bigshot','Bigger barrels',0,1,'Weapons do 18% more damage.',S=>S.dmg*=1.18,4],
- ['armour','Biscuit-tin armour',0,1,'Take 12% less damage.',S=>S.armour*=.88,4],
+ ['armour','Biscuit-tin armour',0,1,'12 more armour. It takes the hits first, and is refitted before every event.',S=>S.plate+=12,4],
  ['tank','Extra bumper',0,1,'25 more health.',S=>{S.maxhp+=25;S.heal+=25},4],
  ['engine','Bored-out engine',0,1,'Top speed up 4%.',S=>S.top*=1.04,4],
  ['tyres','Soft tyres',0,1,'More grip, most of all in rain and snow.',S=>{S.grip*=1.08;S.wet+=.2},3],
@@ -69,19 +73,20 @@ const SPECIALS={
 const CARS=[
  {id:'scout',name:'Scout',body:0,gun:'pepper',sp:'nova',cost:0,text:'Does everything well enough.',m:{}},
  {id:'needle',name:'Needle',body:1,gun:'pepper',sp:'shield',cost:120,text:'Fast and fragile.',m:{top:1.07,accel:1.1,hp:-25}},
- {id:'brute',name:'Brute',body:2,gun:'scatter',sp:'ram',cost:160,text:'Made for ramming.',m:{ram:1.8,hp:20,turn:.95}},
- {id:'mule',name:'Mule',body:3,gun:'mines',sp:'swap',cost:160,text:'Tough, and earns more scrap.',m:{hp:35,top:.97,scrap:1.25}},
+ {id:'brute',name:'Brute',body:2,gun:'scatter',sp:'ram',cost:160,text:'Made for ramming.',m:{ram:1.8,hp:20,plate:10,turn:.95}},
+ {id:'mule',name:'Mule',body:3,gun:'mines',sp:'swap',cost:160,text:'Tough, and earns more scrap.',m:{hp:35,plate:8,top:.97,scrap:1.25}},
  {id:'hopper',name:'Hopper',body:4,gun:'rocket',sp:'barrage',cost:240,text:'Floats over jumps. Dirt never slows it.',m:{gravity:.8,dirt:1,thump:1}},
- {id:'softie',name:'Mr Softie',body:5,gun:'saw',sp:'nova',cost:280,text:'A very heavy ice cream van.',m:{hp:60,top:.94,accel:.92,ram:1.4}},
+ {id:'softie',name:'Mr Softie',body:5,gun:'saw',sp:'nova',cost:280,text:'A very heavy ice cream van.',m:{hp:60,plate:12,top:.94,accel:.92,ram:1.4}},
  {id:'bean',name:'Bean',body:6,gun:'arc',sp:'swap',cost:320,text:'Tiny, nimble and hard to hit.',m:{turn:1.12,accel:1.15,hp:-20,size:.75}},
  {id:'comet',name:'Comet',body:7,gun:'flame',sp:'ram',cost:420,text:'Lives for the boost.',m:{boostTime:1.35,chargeRate:1.2,hp:-10}},
  {id:'grandad',name:'Grandad',body:8,gun:'rail',sp:'barrage',cost:420,text:'Old engine, very loud guns.',m:{dmg:1.25,grip:.9,top:1.03}},
- {id:'sarge',name:'Sarge',body:2,cop:1,gun:'hubcap',sp:'shield',need:['getaways',3,'Win 3 getaways'],text:'You stole a police car.',m:{hp:15,top:1.04,rate:1.1}}];
+ {id:'sarge',name:'Sarge',body:2,cop:1,gun:'hubcap',sp:'shield',need:['getaways',3,'Win 3 getaways'],text:'You stole a police car.',m:{hp:15,plate:10,top:1.04,rate:1.1}}];
 const carById=id=>CARS.find(c=>c.id===id)||CARS[0];
 
 // Workshop: permanent upgrades bought with bolts
 const PERKS=[
  ['hull','Thicker panels','10 more starting health.',5,30,(S,l)=>S.maxhp+=10*l],
+ ['plate','Body plating','6 more armour, refitted before every event.',5,35,(S,l)=>S.plate+=6*l],
  ['guns','Oiled guns','Weapons do 5% more damage.',5,35,(S,l)=>S.dmg*=1+.05*l],
  ['tune','Fine tuning','Top speed and pull up 1.5%.',4,40,(S,l)=>{S.top*=1+.015*l;S.accel*=1+.015*l}],
  ['purse','Pocket money','Start each run with 30 scrap.',4,30,()=>{}],

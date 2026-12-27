@@ -1,6 +1,6 @@
 # Skid Island
 
-A top-down drift racing roguelite with weapons that aim themselves. Built with plain JavaScript and Three.js r128, with no build step: open `index.html` in a browser with an internet connection.
+A top-down drift racing roguelite where you aim your weapons with the car. Built with plain JavaScript and Three.js r128, with no build step: open `index.html` in a browser with an internet connection.
 
 Read [docs/DESIGN.md](docs/DESIGN.md) before changing how the game looks or plays.
 
@@ -16,6 +16,7 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before changing how the game looks or play
 | `js/events.js` | The ten event types and how they are scored |
 | `js/combat.js` | Weapons, enemies, bosses and how fights are drawn |
 | `js/drive.js` | Driving, rivals, walls and collisions |
+| `js/weapons.js` | Aiming, impact, gun models and the Armoury |
 | `js/stats.js` | Records every event, run and choice, and the Stats screen |
 | `js/nav.js` | Moving around menus with a keyboard or gamepad |
 | `js/jumps.js` | Ramps, tricks and landings |
@@ -34,6 +35,7 @@ The tests drive the real game with a stand-in player. They need Python, Playwrig
     python3 tests/events.py                                  # every event type and boss, at three depths
     python3 tests/runs.py 5                                  # whole runs from start to finish
     python3 tests/jumps.py                                   # ramps, tricks and landings
+    python3 tests/aim.py                                     # compares ways of aiming, and weapon strength
     python3 tests/clicks.py                                  # the menus, as a new player
     python3 tests/layout.py                                  # menus fit at every window size
     python3 tests/screens.py                                 # pictures of every screen, in /tmp/skid
