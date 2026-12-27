@@ -10,12 +10,12 @@ function roadAt(s,off=0){const i=Math.floor(s),f=s-i,a=(i%T.n+T.n)%T.n,b=(a+1)%T
 function blankCar(s,o){const p=roadAt(s,o),k=p.k;return{x:p.x,y:p.y,z:p.z,a:p.a,px:p.x,py:p.y,pz:p.z,pa:p.a,vx:0,vz:0,w:0,vy:0,k,lap:Math.floor(s/T.n),s:((s%T.n)+T.n)%T.n,d:o,steer:0,gas:0,brk:0,hand:0,slip:0,charge:0,boost:0,air:false,airT:0,stuck:0,blink:0,skill:.9,lane:o*.7,t0:0,best:0,done:0,vf:0,spinT:0,hit:0,hp:1,maxhp:1,dead:false,deadT:0,oilT:0}}
 function addCar(o){ // o: s, off, color, body, no, name, role ('me','rival','cop','flee','traffic'), skill, hp, foe
  const c=Object.assign(blankCar(o.s,o.off||0),{id:cars.length,body:o.body||0,human:o.role==='me',role:o.role||'rival',color:o.color,name:o.name||'',skill:o.skill||.9,hp:o.hp||1,maxhp:o.hp||1,foe:!!o.foe,shootT:1+Math.random()*2,lane:o.lane===undefined?(o.off||0)*.7:o.lane});
- c.m=carMesh(o.color,o.body,o.no||'',o.art||null);c.m.userData.cone.visible=W.dark;c.m.scale.setScalar(o.size||1);
+ c.no=o.no||'';c.art=o.art||null;c.fin=o.role==='me'||o.mine?finNow():c.id%3===1?2:c.id%4===3?3:0;c.m=carMesh(o.color,o.body,c.no,c.art,c.fin);c.m.userData.cone.visible=W.dark;c.m.scale.setScalar(o.size||1);
  if(o.cop){const g=new THREE.Group(),y=KINDS[o.body].cab[4]+.16;g.add(mesh(new THREE.BoxGeometry(.6,.2,.3),new THREE.MeshBasicMaterial({color:0xff2a2a}),-.35,y,-.45,false),mesh(new THREE.BoxGeometry(.6,.2,.3),new THREE.MeshBasicMaterial({color:0x2a6aff}),.35,y,-.45,false));c.m.userData.b.add(g);c.m.userData.bar=g}
  cars.push(c);scene.add(c.m);if(c.human){me=c;camYaw=me.a}return c}
 // The menu backdrop: eight cars lapping by themselves, with your car first
 function spawnCars(what){clearCars();const mine=carById(meta.carNow),pal=COLORS.filter((_,i)=>i!==save.car);
- for(let i=0;i<8;i++)addCar({s:-4-i*3,off:(i&1?1:-1)*2.9,color:i?pal[i-1]:COLORS[save.car],body:i?(mine.body+i)%KINDS.length:mine.body,no:i?[0,7,3,88,22,5,41,9][i]:1,art:i?null:ART.wrap,role:'rival',skill:.94-i*.014,name:NAMES[i],size:i?1:mine.m.size,cop:!i&&mine.cop});me=cars[0];camYaw=me.a}
+ for(let i=0;i<8;i++)addCar({s:-4-i*3,off:(i&1?1:-1)*2.9,color:i?pal[i-1]:COLORS[save.car],mine:!i,body:i?(mine.body+i)%KINDS.length:mine.body,no:i?[0,7,3,88,22,5,41,9][i]:1,art:i?null:ART.wrap,role:'rival',skill:.94-i*.014,name:NAMES[i],size:i?1:mine.m.size,cop:!i&&mine.cop});me=cars[0];camYaw=me.a}
 const roadY=c=>{const i=Math.floor(c.s)%T.n,f=c.s-Math.floor(c.s),j=(i+1)%T.n;return T.ty[j]==='g'&&T.ty[i]!=='g'?T.H[i]:lerp(T.H[i],T.H[j],f)};
 const groundY=c=>T.ty[Math.floor(c.s)%T.n]==='g'?-99:roadY(c)+kickY(c);
 const rough=c=>T.ty[c.k]==='d';
@@ -80,3 +80,7 @@ function collide(){ // each car is two circles, front and back, so bumpers meet 
   if(best<2.2){const p=(2.2-best)/2;a.x-=nx*p;a.z-=nz*p;b.x+=nx*p;b.z+=nz*p;const v=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(v<0){const m=v*.7;a.vx+=m*nx;a.vz+=m*nz;b.vx-=m*nx;b.vz-=m*nz;if(mine&&P&&mode==='race'){bump(-v);rammed(mine===a?b:a,-v,(mine===a?1:-1)*(nx*Math.sin(mine.a)+nz*Math.cos(mine.a)))}}}}}
 // A quick solo lap by a good driver, used to set lap targets
 function parLap(){sim=true;const c=blankCar(-12,0);c.role='solo';c.skill=.96;c.lane=0;let t=0,t0=0;while(c.lap<2&&t<200){drive(c,DT);step(c,DT);t+=DT;if(c.lap===1&&!t0)t0=t}sim=false;return Math.max(12,t-t0)}
+
+// Change your car's colour, finish or model while it keeps driving
+function refit(){if(!me||!me.m||mode!=='menu')return spawnCars();const c=carById(meta.carNow),old=me.m;me.body=c.body;me.color=c.cop?0x2b3a4a:COLORS[save.car];me.fin=finNow();me.size=c.m.size||1;
+ const m=carMesh(me.color,c.body,1,ART.wrap,me.fin);m.position.copy(old.position);m.rotation.copy(old.rotation);m.scale.setScalar(me.size);m.userData.cone.visible=W.dark;scene.add(m);me.m=m;scene.remove(old);old.traverse(o=>{if(o.geometry&&!Object.values(gunGeo).flat(2).includes(o.geometry))o.geometry.dispose();if(o.material&&!Object.values(gunMat).includes(o.material)){if(o.material.map&&o.material.map!==blob)o.material.map.dispose();o.material.dispose()}})}

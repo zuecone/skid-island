@@ -180,3 +180,6 @@ kbd{display:inline-block;font:800 14px/1.2 Barlow,sans-serif;background:var(--in
 @media(min-width:700px){.grow{grid-template-columns:1fr 1fr}}@media(prefers-reduced-motion:reduce){.grow .hpb i{transition:none}.grow .ding{animation:none}}
 #ui .lvb{display:block;width:100%;background:none;box-shadow:none;padding:0;min-height:0}#ui .card em{display:flex;align-items:center;gap:8px}.cars .gp{height:52px;width:auto;margin:0 auto 2px}.cars .lock .gp{filter:brightness(.55) saturate(.5)}
 .rows .nps{flex-wrap:wrap}
+
+.vote{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:1000px;margin:10px auto;background:#fff;border-radius:12px;padding:9px 12px;box-shadow:0 4px 0 var(--edge)}.vote>span:nth-child(2){flex:1 1 150px}.vote small{display:block;font-size:14px;font-weight:500}
+.fins{flex-wrap:wrap}.fins small{display:block;font-size:13px;font-weight:500}

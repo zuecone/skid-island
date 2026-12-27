@@ -3,7 +3,7 @@
 let save={view:0,zoom:1,car:0,lv:1,mute:false,music:true,brief:'new',keys:'auto',best:{},quick:{track:'palm',wx:0,ev:'sprint'}};
 try{const o=JSON.parse(localStorage.getItem('skid-island')||'{}');Object.assign(save,o);save.quick={track:'palm',wx:0,ev:'sprint',...(o.quick||{})}}catch(e){}
 const store=()=>{try{localStorage.setItem('skid-island',JSON.stringify(save))}catch(e){}};
-const META0={v:1,bolts:0,xp:0,level:1,cars:{scout:1},carXp:{},carNow:'scout',perks:{},guns:{},load:'',goal:'',stats:{},done:{},stars:{},heat:0,heatMax:0,diff:1,all:false,run:null,daily:null,news:[],learn:{}};
+const META0={v:1,bolts:0,xp:0,level:1,cars:{scout:1},carXp:{},carNow:'scout',perks:{},votes:{},guns:{},load:'',goal:'',stats:{},done:{},stars:{},heat:0,heatMax:0,diff:1,all:false,run:null,daily:null,news:[],learn:{}};
 let meta=JSON.parse(JSON.stringify(META0));
 try{const o=JSON.parse(localStorage.getItem('skid-island-progress')||'null');if(o&&o.v===1)meta={...meta,...o}}catch(e){}
 const keep=()=>{try{localStorage.setItem('skid-island-progress',JSON.stringify(meta))}catch(e){}};
@@ -13,6 +13,7 @@ const maxStat=(k,n)=>{meta.stats[k]=Math.max(meta.stats[k]||0,n)};
 const ownsCar=c=>meta.all||!!meta.cars[c.id]||(!!c.need&&(meta.stats[c.need[0]]||0)>=c.need[1]);
 const trackOpen=id=>{const l=TRACK_LOCK[id];return meta.all||!l||stat(l[0])>=l[1]};
 const openTracks=()=>TRACKS.filter(t=>trackOpen(t.id));
+const keptTracks=()=>Object.keys(meta.votes).filter(k=>meta.votes[k]>0&&/^g\d/.test(k)).map(trackById);
 const partOpen=p=>meta.all||p.lv<=meta.level, gunOpen=id=>meta.all||(WEAPONS[id].legend?!!(meta.guns&&meta.guns[id]):WEAPONS[id].lv<=meta.level);
 const perk=id=>meta.perks[id]||0;
 const carLevel=id=>{const x=meta.carXp[id]||0;return Math.min(5,Math.floor(Math.sqrt(x/40)))};

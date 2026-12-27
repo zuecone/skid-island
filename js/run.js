@@ -10,7 +10,7 @@ function newRun(car,heat,daily){const diff=daily?1:meta.diff;const sd=daily||(Ma
 const dailySeed=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 function deal(){ // the events you can choose from next, and the shop
  const s=run.stage;run.cards=[];
- const pickTrack=()=>{const o=openTracks();if(trackOpen('gen')&&rr()<.3){const g=rr()*1e9|0,look=rpick(o).look;return{gen:g,look}}return rpick(o).id},sky=t=>{const L=LOOKS[t.look||trackById(t).look];return rpick([...L.skies,L.skies[0]])};
+ const pickTrack=()=>{const o=openTracks();if(trackOpen('gen')&&rr()<.3){const g=rr()*1e9|0,look=rpick(o).look;return{gen:g,look}}if(run.daily)return rpick(o).id;return rpick([...o,...keptTracks()].flatMap(t=>Array(meta.votes[t.id]>0?6:meta.votes[t.id]<0?1:3).fill(t.id)))},sky=t=>{const L=LOOKS[t.look||trackById(t).look];return rpick([...L.skies,L.skies[0]])};
  if(isBoss(s)){const order=rshuf(Object.keys(BOSSES)),k=order.find(b=>b!==run.lastBoss),t=pickTrack();run.cards=[{type:'boss',boss:k,track:t,wx:sky(t),reward:'boss'}]}
  else{const pool=s===0?['sprint','swarm','brawl','drift']:['sprint','brawl','knockout','swarm','hunt','getaway','drift','outrun','trial'],ty=rshuf(pool).filter(t=>t!==run.lastType),n=3+perk('maps'),rw=rshuf(['part','gun','part','scrap','repair','gun']);
   // always offer at least one fight
@@ -42,7 +42,7 @@ function afterEvent(r,e){const c=run.cards[run.now],S=P.S;run.sp=P.sp;run.revUse
  if(e.type==='boss'&&r.ok){run.bosses++;run.lastBoss=e.boss;run.hp=Math.min(S.maxhp,run.hp+S.maxhp*(run.diff?.25:.35))}
  if(perk('patch'))run.hp=Math.min(S.maxhp,run.hp+4*perk('patch'));
  let kind=r.ok?c.reward:null;if(kind==='scrap'){const n=50+run.stage*10;run.scrap+=n;note='Bonus: '+n+' scrap.';kind=null}if(kind==='repair'){const h=Math.round(S.maxhp*.4);run.hp=Math.min(S.maxhp,run.hp+h);note='Repaired '+h+' health.';kind=null}
- run.offer=kind?makeOffer(kind,r.stars):null;run.result={rules:r.rules,mine:r.mine,ok:r.ok,stars:r.stars,text:r.text,name:e.def.name,got,note,kills:e.kills,xp:e.xp};
+ run.offer=kind?makeOffer(kind,r.stars):null;run.result={track:r.track,rules:r.rules,mine:r.mine,ok:r.ok,stars:r.stars,text:r.text,name:e.def.name,got,note,kills:e.kills,xp:e.xp};
  if(e.type==='boss'&&!r.ok){run.stage++;}else run.stage++;run.fixes=0;run.won=run.stage>LAST&&!run.won?1:run.won?2:0;deal();saveRun();screens.result()}
 function endRun(won,r){const h=run.heat,b=Math.round((run.stage*9+run.kills*.12+run.bosses*22+(won||run.won?90:0))*(1+.1*perk('bolts'))*(1+.12*h)*DIFF[run.diff||0].bolts),info={won:won||!!run.won,stage:run.stage,kills:run.kills,bolts:b,heat:h,car:run.car,parts:run.parts,guns:run.guns,text:r&&r.text,daily:run.daily};
  note({kind:'run',run:run.id,won:info.won,stage:run.stage,lastType:r&&r.text==='You gave up'?'':run.cards&&run.cards[run.now]?run.cards[run.now].type:'',end:r?r.text:'finished',diff:run.diff||0,heat:h,car:run.car,daily:!!run.daily,guns:Object.fromEntries(run.guns.map(g=>[g.id,g.l+(g.evo?10:0)])),parts:run.parts,kills:run.kills,bosses:run.bosses,bolts:b,mins:run.start?r1((Date.now()-run.start)/60000):0,level:meta.level,perks:{...meta.perks}});

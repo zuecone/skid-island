@@ -108,3 +108,5 @@ Balance changes come from play data or from a player saying what they felt, neve
 | 2026-12-27 | Races went from 2 laps to 3 to 5, about two minutes | Henry found races over too soon. This breaks the old limit of 90 seconds and makes a run about 5 minutes longer. Watch in the play data whether people quit in the last laps |
 | 2026-12-27 | Rivals have three times the health, and all rivals are faster | Play data: 5 wrecks in a 50 second race on Normal, first place each time, 17 health lost |
 | 2026-12-27 | The choice after an event is called Salvage | "Prize" sounded like a fairground. You pull parts from wrecks, and the money is already scrap |
+| 2026-12-27 | Cars have real paint, panel gaps, plates and lights, and finishes that open with car level | Henry asked for a more realistic feel. The shapes stay chunky, so they still read from above |
+| 2026-12-27 | You can love a track or say it is not for you | Loved tracks turn up more, and a loved uncharted track is kept for good |
