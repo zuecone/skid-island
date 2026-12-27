@@ -38,14 +38,16 @@ h1,h2,#pos,#big,#kmh{font-family:Bungee,Impact,sans-serif;font-weight:400}
 @media(max-width:700px) and (pointer:fine){#speed{bottom:14px}#spw{left:128px}}
 
 /* Menus */
-#ui{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;justify-content:flex-end;overscroll-behavior:contain}
+#ui{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;justify-content:flex-start;overscroll-behavior:contain}
+#ui>*{flex:none} /* never squash a long page: let it scroll */
+#ui>.panel{margin-top:auto}
 #ui h1{margin:max(20px,var(--top)) 20px auto;font-size:clamp(46px,14vw,104px);line-height:.9;color:var(--cream);text-shadow:0 5px 0 var(--ink)}
 h2{font-size:28px;line-height:1.05;margin:0}h3{font-size:19px;font-weight:800;margin:20px 0 8px}
 .panel{background:var(--cream);padding:18px max(18px,var(--rt)) max(18px,var(--bt)) max(18px,var(--lf));border-top:6px solid var(--coral)}
 .panel>*{max-width:1000px;margin-inline:auto}.panel p{margin-block:8px;font-weight:500}
 #ui.full .panel{min-height:100%}
-#ui.card1{align-items:center;justify-content:safe center;background:#10303a90;padding:16px}#ui.card1 .panel{width:min(760px,100%);border-radius:18px;padding:22px;border-top-width:8px}
-@media(min-width:821px){#ui.side{align-items:flex-start;justify-content:flex-start}#ui.side .panel{width:min(520px,48vw);min-height:100%;border-top:0;border-right:6px solid var(--coral)}#ui.home .panel{width:min(620px,60vw);margin:0 0 24px 24px;border-radius:18px;border-top-width:8px}}
+#ui.card1{align-items:center;background:#10303a90;padding:16px}#ui.card1 .panel{margin-block:auto;width:min(760px,100%);border-radius:18px;padding:22px;border-top-width:8px}
+@media(min-width:821px){#ui.side{align-items:flex-start;justify-content:flex-start}#ui.side .panel{width:min(520px,48vw);min-height:100%;border-top:0;border-right:6px solid var(--coral)}#ui.home .panel{width:min(620px,60vw);margin:auto 0 24px 24px;border-radius:18px;border-top-width:8px}}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 #ui button:not(.big),.go button{background:var(--sand);border-radius:10px;padding:6px 14px;font-weight:700;line-height:1.15}
 #ui button[aria-pressed=true]{background:var(--ink);color:#fff}

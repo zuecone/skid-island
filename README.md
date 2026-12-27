@@ -29,6 +29,7 @@ The tests drive the real game with a stand-in player. They need Python, Playwrig
     python3 tests/events.py                                  # every event type and boss, at three depths
     python3 tests/runs.py 5                                  # whole runs from start to finish
     python3 tests/clicks.py                                  # the menus, as a new player
+    python3 tests/layout.py                                  # menus fit at every window size
     python3 tests/screens.py                                 # pictures of every screen, in /tmp/skid
 
 ## Credits to keep track of
