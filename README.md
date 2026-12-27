@@ -16,6 +16,7 @@ A top-down drift racing roguelite with weapons that aim themselves. Built with p
 | `js/drive.js` | Driving, rivals, walls and collisions |
 | `js/world.js` | Turns a track into an island |
 | `js/cars.js` | Builds the car models and their paint |
+| `js/help.js` | Briefings, hints, on-screen controls and How to play |
 | `js/fx.js`, `js/audio.js`, `js/input.js`, `js/art.js`, `js/ui.js`, `js/main.js` | Smoke and weather, sound and music, controls, player artwork, menus, and the main loop |
 
 Tracks are lists of points: x, z, height, and a kind (`b` bridge, `d` dirt, `g` gap to jump).

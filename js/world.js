@@ -128,7 +128,8 @@ function buildWorld(def,wi,mirror){
  const kinds={palm:[],leaf:[],tall:[],pine:[],bush:[],cactus:[],rock:[]},pick=a=>a[rnd()*a.length|0];
  const mix={palm:['palm','palm','palm','palm','leaf','bush','bush','rock'],canyon:['cactus','bush','bush','rock','rock','rock','leaf','pine'],birch:['tall','tall','tall','tall','leaf','leaf','pine','pine','bush','rock']}[look]||L.mix||[];
  if(L.props)L.props({spot,inst,mesh,night,snow,wi,rnd,add,C,rock,bend});
- if(mix.length)spot(9000,touch?260:380,11.5,46,(x,y,z)=>{const k=pick(mix),s=.8+rnd()*.55,far=1;kinds[k].push({x,y:y-.1,z,s:k==='rock'?s*1.2:s*far,r:rnd()*6.3,c:pick(W.leaf)})},2.1);
+ if(mix.length)spot(9000,touch?260:380,11.5,46,(x,y,z)=>{let k=pick(mix);// nothing tall in front of the road, where it would hide the cars
+  if(['palm','leaf','tall','pine'].includes(k)&&T.P.some(p=>Math.abs(p.x-x)<7&&z>p.z&&z-p.z<20))k='bush';const s=.8+rnd()*.55,far=1;kinds[k].push({x,y:y-.1,z,s:k==='rock'?s*1.2:s*far,r:rnd()*6.3,c:pick(W.leaf)})},2.1);
  const tint=(l,f)=>l.map(t=>({...t,c:f(t)}));
  if(ART.tree){const pl=[0,1,2].map(i=>{const q=new THREE.PlaneGeometry(8,8);q.translate(0,3.9,0);q.rotateY(i*Math.PI/3);return q}),tx=artTex('tree');
   const m=inst(merge(pl),new THREE.MeshBasicMaterial({color:[0xffffff,0xc4ccd0,0xf0f4f8,0x5a6a8c][wi],map:tx,alphaTest:.45,side:2}),[].concat(kinds.palm,kinds.leaf,kinds.tall,kinds.pine).map(t=>({x:t.x,y:t.y,z:t.z,s:t.s,r:t.r})),true);m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tx,alphaTest:.45});kinds.palm=[];kinds.leaf=[];kinds.tall=[];kinds.pine=[]}

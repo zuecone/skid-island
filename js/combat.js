@@ -59,7 +59,7 @@ function rammed(o,v,front){ // you touched another car: v is how hard, front how
   if(o.foe&&!(front>.55&&me.boost>0))hurtMe(v*(o.role==='cop'?.55:.28),'touch')}
  if(P.ramT>0)o.spinT=.8}
 function landed(c){const S=P.S;if(c.airT>.35)E.air+=c.airT;if(S.thump&&c.airT>.4){zones.push({k:'wave',x:c.x,y:c.y+.4,z:c.z,r:1,max:7+S.thump*3,v:34,dmg:26*S.thump,team:0,done:[],col:0xffc93c})}}
-function onBoost(){if(!P||mode!=='race')return;sfx('boost');P.over=1.1;for(const g of P.guns)if(g.id==='rail')g.cd=0}
+function onBoost(){if(!P||mode!=='race')return;learn('boost');sfx('boost');P.over=1.1;for(const g of P.guns)if(g.id==='rail')g.cd=0}
 
 // ───────────── Your weapons ─────────────
 const gunPow=g=>(1+.38*(g.l-1))*(g.evo?1.75:1);
@@ -82,7 +82,7 @@ function guns(dt){const S=P.S,hot=me.charge>.45||P.over>0;P.over=Math.max(0,P.ov
   if(g.id==='flame'){if((me.slip>4.5||me.boost>0)&&!me.air){g.cd=d.cd;zones.push({k:'fire',x:me.x-Math.sin(me.a)*2,y:me.y,z:me.z-Math.cos(me.a)*2,r:g.evo?3:1.9,t:2.4,dmg:d.dmg*gunPow(g),team:0})}continue}
   const t=near(me,d.range*S.range);if(!t){if(g.id==='mines'||g.id==='rail')g.cd=.1;continue}
   g.cd=d.cd;FIRE[g.id](g,t)}}
-function special(){if(!P||P.sp<1||mode!=='race')return;P.sp=0;const k=carById(P.car).sp;flash(SPECIALS[k][0],1);sfx('big');E.specials++;
+function special(){if(!P||P.sp<1||mode!=='race')return;P.sp=0;learn('special');const k=carById(P.car).sp;flash(SPECIALS[k][0],1);sfx('big');E.specials++;
  if(k==='nova'){zones.push({k:'wave',x:me.x,y:me.y+.5,z:me.z,r:1,max:24,v:46,dmg:70,team:0,done:[],col:0x7fe8ff,spin:1});shots=shots.filter(s=>!s.team)}
  if(k==='barrage')for(let i=0;i<10;i++)shoot(me.x,me.y+1.5,me.z,me.a+(i-4.5)*.35,26+Math.random()*14,{k:'rocket',home:near(me,80),t:2.8,dmg:34,blast:4.4,col:0xf2543d});
  if(k==='shield')P.shield=4;if(k==='ram'){P.ramT=3;me.boost=Math.max(me.boost,3)}

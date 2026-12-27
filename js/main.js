@@ -3,10 +3,10 @@
 const mapc=$('map').getContext('2d');let mb=null,hudT=0;const mx=p=>[112+p[0]*T.ms,112+p[1]*T.ms];
 function drawMapBase(){mb=document.createElement('canvas');mb.width=mb.height=224;const x=mb.getContext('2d');x.lineJoin='round';for(const[w,c]of[[17,'#10303acc'],[9,'#fff4dc']]){x.lineWidth=w;x.strokeStyle=c;x.beginPath();T.P.forEach((p,i)=>x[i&&T.ty[i-1]!=='g'?'lineTo':'moveTo'](...mx([p.x,p.z])));x.lineTo(...mx([T.P[0].x,T.P[0].z]));x.stroke()}}
 const dot=(o,r,c)=>{const[a,b]=mx([o.x,o.z]);mapc.beginPath();mapc.arc(a,b,r,0,7);mapc.fillStyle=c;mapc.fill();mapc.lineWidth=r>8?4:2;mapc.strokeStyle='#10303a';mapc.stroke()};
-function hud(dt){if(flashT>0&&(flashT-=dt)<=0)$('big').textContent='';hurtFlash=Math.max(0,hurtFlash-dt*3);$('ouch').style.opacity=hurtFlash*.6+(P.hp<P.S.maxhp*.25&&!me.dead?.25+.12*Math.sin(performance.now()/160):0);if((hudT-=dt)>0)return;hudT=.08;
+function hud(dt){if(flashT>0&&(flashT-=dt)<=0)$('big').textContent='';hurtFlash=Math.max(0,hurtFlash-dt*3);$('ouch').style.opacity=hurtFlash*.6+(mode!=='brief'&&P.hp<P.S.maxhp*.25&&!me.dead?.25+.12*Math.sin(performance.now()/160):0);if(mode==='brief')return;coachStep(dt);if((hudT-=dt)>0)return;hudT=.08;
  const[a,b,c]=E.def.hud();$('pos').innerHTML=`${esc(a)}<small>${esc(b)}</small>`;$('info').textContent=c;
  $('hp').firstElementChild.style.width=clamp(P.hp/P.S.maxhp*100,0,100)+'%';$('hp').lastElementChild.textContent=Math.ceil(P.hp);$('hp').className=P.hp<P.S.maxhp*.3?'low':'';
- $('kmh').textContent=Math.round(Math.max(0,me.vf)*4.6);const i=$('bar').firstElementChild;i.style.width=(me.boost>0?Math.min(1,me.boost/P.S.boostTime):me.charge)*100+'%';i.style.background=me.boost>0?'#f2543d':me.charge>.45?'#ffc93c':'#fff';
+ $('kmh').textContent=Math.round(Math.max(0,me.vf)*4.6);const i=$('bar').firstElementChild;i.style.width=(me.boost>0?Math.min(1,me.boost/P.S.boostTime):me.charge)*100+'%';$('unit').textContent=me.boost>0?'Boosting':me.charge>.45?'Let go!':me.charge>.02?'Drifting':'km/h';i.style.background=me.boost>0?'#f2543d':me.charge>.45?'#ffc93c':'#fff';
  const sp=$('spw'),full=P.sp>=1;sp.style.setProperty('--v',P.sp*100+'%');sp.classList.toggle('full',full);$('pS').classList.toggle('full',full);sp.lastElementChild.textContent=full?(showPads?'Special ready':'Press E'):SPECIALS[carById(P.car).sp][0];
  if(boss)$('bossbar').firstElementChild.style.width=clamp(boss.hp/boss.maxhp*100,0,100)+'%';
  mapc.clearRect(0,0,224,224);mapc.drawImage(mb,0,0);for(const o of foes)if(o.type!=='dart')dot(o,5,'#f2543d');if(boss)for(const p of boss.pts)dot(p,10,'#c92a24');if(E.ro)dot(roadAt(E.rs),12,'#f59a23');for(const c of cars)if(c!==me&&!c.dead)dot(c,7,hex(c.role==='cop'?0x3f6bff:c.color));if(!me.dead)dot(me,11,hex(me.color))}
@@ -14,6 +14,7 @@ function hud(dt){if(flashT>0&&(flashT-=dt)<=0)$('big').textContent='';hurtFlash=
 // ───────────── One tick of the game, 60 times a second ─────────────
 const DT=1/60;
 function tick(dt){
+ if(mode==='brief')return;
  if(mode==='count'){const o=Math.ceil(count);count-=dt;const n=Math.ceil(count);if(n!==o&&n>0&&n<4){flash(n,1.1);beep(330,.18)}if(count<=0){mode='race';flash('Go',.9);beep(660,.5);if(P.S.nitroStart)me.boost=1.6;if(E.def.begin)E.def.begin()}else{for(const c of cars){c.px=c.x;c.pz=c.z;c.pa=c.a;c.py=c.y}return}}
  time+=dt;for(const c of cars){if(c.dead){if(c.deadT>0&&(c.deadT-=dt)<=0&&mode==='race'){c.dead=false;c.hp=c.maxhp;c.m.visible=true;if(c.role==='cop'){const p=roadAt(absS(me)-16);c.k=p.k;c.lap=Math.floor((absS(me)-16)/T.n)}respawn(c)}continue}
   if(c.human&&mode==='race')input(c);else drive(c,dt);step(c,dt);marks(c);smoke(c)}
@@ -43,4 +44,4 @@ function draw(f,dt){
  drawFight(dt);world.userData.sea.position.y=calm?0:Math.sin(performance.now()/1400)*.12;puffStep(paused?0:dt);weather(paused?0:dt,ct.x,Math.max(0,ct.y),ct.z);R.render(scene,cam)}
 let last=0,acc=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(!paused){acc+=dt;while(acc>=DT){tick(DT);acc-=DT}}if(mode!=='menu')hud(dt);hum();music();draw(paused?1:acc/DT,dt)}
-backdrop();screens.home();if(!window.__hold)requestAnimationFrame(frame);
+backdrop();screens.home();addEventListener('gamepadconnected',()=>{lastIn='pad'});if(!window.__hold)requestAnimationFrame(frame);

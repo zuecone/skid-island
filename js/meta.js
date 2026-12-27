@@ -1,9 +1,9 @@
 'use strict';
 // ───────────── Settings and permanent progress ─────────────
-let save={view:0,car:0,lv:1,mute:false,music:true,best:{},quick:{track:'palm',wx:0,ev:'sprint'}};
+let save={view:0,car:0,lv:1,mute:false,music:true,brief:'new',keys:'auto',best:{},quick:{track:'palm',wx:0,ev:'sprint'}};
 try{const o=JSON.parse(localStorage.getItem('skid-island')||'{}');Object.assign(save,o);save.quick={track:'palm',wx:0,ev:'sprint',...(o.quick||{})}}catch(e){}
 const store=()=>{try{localStorage.setItem('skid-island',JSON.stringify(save))}catch(e){}};
-const META0={v:1,bolts:0,xp:0,level:1,cars:{scout:1},carXp:{},carNow:'scout',perks:{},stats:{},done:{},stars:{},heat:0,heatMax:0,all:false,run:null,daily:null,news:[]};
+const META0={v:1,bolts:0,xp:0,level:1,cars:{scout:1},carXp:{},carNow:'scout',perks:{},stats:{},done:{},stars:{},heat:0,heatMax:0,all:false,run:null,daily:null,news:[],learn:{}};
 let meta=JSON.parse(JSON.stringify(META0));
 try{const o=JSON.parse(localStorage.getItem('skid-island-progress')||'null');if(o&&o.v===1)meta={...meta,...o}}catch(e){}
 const keep=()=>{try{localStorage.setItem('skid-island-progress',JSON.stringify(meta))}catch(e){}};

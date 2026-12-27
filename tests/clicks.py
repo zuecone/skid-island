@@ -5,7 +5,7 @@ with game() as pg:
     print('first',s(),pg.evaluate("openTracks().map(t=>t.id)+' cars '+CARS.filter(ownsCar).map(c=>c.id)"))
     pg.click('text=Start a run'); pg.click('.cars >> text=Brute'); print('locked car button:',pg.inner_text('.go')); pg.evaluate("for(let i=0;i<30;i++)tick(DT);draw(1,DT)"); pg.screenshot(path='/tmp/skid/garage.png')
     pg.click('text=Back'); print('car after back',pg.evaluate("meta.carNow")); pg.click('text=Start a run'); pg.click('text=Start the run'); print(s())
-    pg.click('.card >> nth=0'); print('in event',s(),pg.evaluate("E.type")); pg.evaluate("for(let i=0;i<300;i++)tick(DT);hud(1);draw(1,DT)")
+    pg.click('.card >> nth=0'); print('briefing',s()); pg.click('text=Start'); print('in event',s(),pg.evaluate("E.type")); pg.evaluate("for(let i=0;i<300;i++)tick(DT);hud(1);draw(1,DT)")
     pg.click('#pause'); print('paused',pg.evaluate('paused'),s()); pg.click('text=Resume'); pg.evaluate("play()"); print('after',s())
     if pg.locator('[data-a^=take]').count(): pg.click('[data-a="take:0"]')
     elif pg.locator('text=Next').count(): pg.click('text=Next')

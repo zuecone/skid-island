@@ -15,5 +15,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode==='r
 let showPads=touch;addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!showPads){showPads=true;$('pads').hidden=!playing()}});
 let gpS=0,gpP=0;
 function input(c){let st=(keys.ArrowRight||keys.KeyD||pad.R?1:0)-(keys.ArrowLeft||keys.KeyA||pad.L?1:0),br=keys.ArrowDown||keys.KeyS||pad.B?1:0,gas=keys.ArrowUp||keys.KeyW||(showPads&&!br)?1:0,h=keys.Space||keys.ShiftLeft||pad.D?1:0;
- let gp=null;try{gp=[...navigator.getGamepads()].find(Boolean)}catch(e){}if(gp){const x=gp.axes[0]||0,b=i=>gp.buttons[i]?gp.buttons[i].value:0;if(Math.abs(x)>.15)st=x;if(b(7)>.1||b(0))gas=Math.max(gas,b(7),b(0));if(b(6)>.1||b(1))br=1;if(b(2)||b(5))h=1;if(b(14))st=-1;if(b(15))st=1;if(b(3)&&!gpS)special();gpS=b(3);if(b(9)&&!gpP)pause(true);gpP=b(9)}
+ let gp=null;try{gp=[...navigator.getGamepads()].find(Boolean)}catch(e){}if(gp){const x=gp.axes[0]||0,b=i=>gp.buttons[i]?gp.buttons[i].value:0;if(Math.abs(x)>.4||b(7)>.3||b(0)||b(2)||b(5))lastIn='pad';if(Math.abs(x)>.15)st=x;if(b(7)>.1||b(0))gas=Math.max(gas,b(7),b(0));if(b(6)>.1||b(1))br=1;if(b(2)||b(5))h=1;if(b(14))st=-1;if(b(15))st=1;if(b(3)&&!gpS)special();gpS=b(3);if(b(9)&&!gpP)pause(true);gpP=b(9)}
  c.steer+=(clamp(st,-1,1)-c.steer)*(st?.16:.3);c.gas=gas;c.brk=br;c.hand=h}
