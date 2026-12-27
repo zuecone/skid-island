@@ -35,3 +35,16 @@ function patchV(l,i,f,up,A){const j=patchN*3,c=patchN*4;for(let q=0;q<3;q++)patc
 // from and to are parts of the full size: 0 to 1 fills it, .86 to 1 draws a ring
 function patch(l,from,to,col,A,up){if(patchN+RIM*6>patchMax||to<=0)return;patchCol.set(col);for(let i=0;i<RIM;i++){const a=i+1,b=(i+1)%RIM+1;patchV(l,a,from,up,A);patchV(l,a,to,up,A);patchV(l,b,to,up,A);if(from>0){patchV(l,a,from,up,A);patchV(l,b,to,up,A);patchV(l,b,from,up,A)}}}
 function patchEnd(){patchG.setDrawRange(0,patchN);patchG.attributes.position.needsUpdate=true;patchG.attributes.color.needsUpdate=true;patchN=0}
+
+// ───────────── Soft clouds: steam, spray, fire and glowing dust ─────────────
+// Round puffs that always face the camera, each with its own size, colour and fade, lit from above so they look solid.
+const CLOUD=520,cloudG=new THREE.InstancedBufferGeometry();{const q=new THREE.PlaneGeometry(1,1);cloudG.index=q.index;cloudG.attributes.position=q.attributes.position;cloudG.attributes.uv=q.attributes.uv}
+const cloudA=new Float32Array(CLOUD*4),cloudC=new Float32Array(CLOUD*4),cloudR=new Float32Array(CLOUD*2);for(const[n,a,k]of[['at',cloudA,4],['tint',cloudC,4],['look',cloudR,2]])cloudG.setAttribute(n,new THREE.InstancedBufferAttribute(a,k).setUsage(THREE.DynamicDrawUsage));
+const cloudM=new THREE.Mesh(cloudG,new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:`attribute vec4 at;attribute vec4 tint;attribute vec2 look;varying vec2 p;varying vec4 c;varying float g;varying float s;
+ void main(){p=uv*2.-1.;c=tint;g=look.y;s=look.x;float a=look.x,k=cos(a),n=sin(a);vec2 q=mat2(k,-n,n,k)*position.xy*at.w;vec4 m=viewMatrix*vec4(at.xyz,1.);m.xy+=q;p=mat2(k,-n,n,k)*p;gl_Position=projectionMatrix*m;}`,
+ fragmentShader:`varying vec2 p;varying vec4 c;varying float g;varying float s;void main(){float a=atan(p.y,p.x),r=length(p)*(1.+.10*sin(a*3.+s*5.)+.07*sin(a*7.-s*3.));float d=smoothstep(1.,mix(.35,0.,g),r);if(d<.01)discard;float top=clamp(.5+p.y*.62,0.,1.);vec3 col=mix(c.rgb*mix(vec3(.60,.68,.78),vec3(1.),top),c.rgb,g);gl_FragColor=vec4(col,c.a*d);}`}));
+cloudM.frustumCulled=false;cloudM.renderOrder=5;scene.add(cloudM);let cloudN=0;
+// glow: 0 for a lit puff, 1 for something that shines by itself
+function cloud(x,y,z,size,r,g,b,a,spin,glow){if(cloudN>=CLOUD||a<=.01)return;const i=cloudN++,j=i*4;cloudA[j]=x;cloudA[j+1]=y;cloudA[j+2]=z;cloudA[j+3]=size;cloudC[j]=r;cloudC[j+1]=g;cloudC[j+2]=b;cloudC[j+3]=a;cloudR[i*2]=spin;cloudR[i*2+1]=glow||0}
+function cloudEnd(){cloudG.instanceCount=cloudN;for(const k of['at','tint','look'])cloudG.attributes[k].needsUpdate=true;cloudM.visible=cloudN>0;cloudN=0}
+const hash=n=>{const v=Math.sin(n*127.1+3.7)*43758.5453;return v-Math.floor(v)};

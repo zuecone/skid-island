@@ -197,4 +197,4 @@ function drawFight(dt){const on=E&&P&&mode!=='menu';if(on){const spin=performanc
   beamT-=dt;beamM.visible=beamT>0;if(beamT>0){beamM.position.set(me.m.position.x,me.m.position.y+1,me.m.position.z);beamM.rotation.y=aim.rayA;beamM.material.color.set(aim.ray>0?0xffe27a:0xbff0ff)}
   impactDraw(paused?0:dt)}
  else{bgeo.setDrawRange(0,0);beamM.visible=false;for(const e of numEls)e.hidden=true}
- hazDraw(typeof f==='number'?f:1);patchEnd();for(const k in pl)pl[k].end();for(const k in foePool)foePool[k].end()}
+ hazDraw(typeof f==='number'?f:1);patchEnd();cloudEnd();for(const k in pl)pl[k].end();for(const k in foePool)foePool[k].end()}
