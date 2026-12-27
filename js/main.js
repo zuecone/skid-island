@@ -1,0 +1,46 @@
+'use strict';
+// ───────────── Heads-up display ─────────────
+const mapc=$('map').getContext('2d');let mb=null,hudT=0;const mx=p=>[112+p[0]*T.ms,112+p[1]*T.ms];
+function drawMapBase(){mb=document.createElement('canvas');mb.width=mb.height=224;const x=mb.getContext('2d');x.lineJoin='round';for(const[w,c]of[[17,'#10303acc'],[9,'#fff4dc']]){x.lineWidth=w;x.strokeStyle=c;x.beginPath();T.P.forEach((p,i)=>x[i&&T.ty[i-1]!=='g'?'lineTo':'moveTo'](...mx([p.x,p.z])));x.lineTo(...mx([T.P[0].x,T.P[0].z]));x.stroke()}}
+const dot=(o,r,c)=>{const[a,b]=mx([o.x,o.z]);mapc.beginPath();mapc.arc(a,b,r,0,7);mapc.fillStyle=c;mapc.fill();mapc.lineWidth=r>8?4:2;mapc.strokeStyle='#10303a';mapc.stroke()};
+function hud(dt){if(flashT>0&&(flashT-=dt)<=0)$('big').textContent='';hurtFlash=Math.max(0,hurtFlash-dt*3);$('ouch').style.opacity=hurtFlash*.6+(P.hp<P.S.maxhp*.25&&!me.dead?.25+.12*Math.sin(performance.now()/160):0);if((hudT-=dt)>0)return;hudT=.08;
+ const[a,b,c]=E.def.hud();$('pos').innerHTML=`${esc(a)}<small>${esc(b)}</small>`;$('info').textContent=c;
+ $('hp').firstElementChild.style.width=clamp(P.hp/P.S.maxhp*100,0,100)+'%';$('hp').lastElementChild.textContent=Math.ceil(P.hp);$('hp').className=P.hp<P.S.maxhp*.3?'low':'';
+ $('kmh').textContent=Math.round(Math.max(0,me.vf)*4.6);const i=$('bar').firstElementChild;i.style.width=(me.boost>0?Math.min(1,me.boost/P.S.boostTime):me.charge)*100+'%';i.style.background=me.boost>0?'#f2543d':me.charge>.45?'#ffc93c':'#fff';
+ const sp=$('spw'),full=P.sp>=1;sp.style.setProperty('--v',P.sp*100+'%');sp.classList.toggle('full',full);$('pS').classList.toggle('full',full);sp.lastElementChild.textContent=full?(showPads?'Special ready':'Press E'):SPECIALS[carById(P.car).sp][0];
+ if(boss)$('bossbar').firstElementChild.style.width=clamp(boss.hp/boss.maxhp*100,0,100)+'%';
+ mapc.clearRect(0,0,224,224);mapc.drawImage(mb,0,0);for(const o of foes)if(o.type!=='dart')dot(o,5,'#f2543d');if(boss)for(const p of boss.pts)dot(p,10,'#c92a24');if(E.ro)dot(roadAt(E.rs),12,'#f59a23');for(const c of cars)if(c!==me&&!c.dead)dot(c,7,hex(c.role==='cop'?0x3f6bff:c.color));if(!me.dead)dot(me,11,hex(me.color))}
+
+// ───────────── One tick of the game, 60 times a second ─────────────
+const DT=1/60;
+function tick(dt){
+ if(mode==='count'){const o=Math.ceil(count);count-=dt;const n=Math.ceil(count);if(n!==o&&n>0&&n<4){flash(n,1.1);beep(330,.18)}if(count<=0){mode='race';flash('Go',.9);beep(660,.5);if(P.S.nitroStart)me.boost=1.6;if(E.def.begin)E.def.begin()}else{for(const c of cars){c.px=c.x;c.pz=c.z;c.pa=c.a;c.py=c.y}return}}
+ time+=dt;for(const c of cars){if(c.dead){if(c.deadT>0&&(c.deadT-=dt)<=0&&mode==='race'){c.dead=false;c.hp=c.maxhp;c.m.visible=true;if(c.role==='cop'){const p=roadAt(absS(me)-16);c.k=p.k;c.lap=Math.floor((absS(me)-16)/T.n)}respawn(c)}continue}
+  if(c.human&&mode==='race')input(c);else drive(c,dt);step(c,dt);marks(c);smoke(c)}
+ collide();
+ if(mode==='race'||mode==='done')fight(dt);
+ if(mode==='race'){E.t+=dt;if(E.def.tick)E.def.tick(dt)}
+ if(mode==='done'&&(endT-=dt)<=0)eventOver()}
+
+// ───────────── Camera and drawing ─────────────
+const ct=new THREE.Vector3();let orbit=0,snap=true,showT=0,wasNear=false;
+function draw(f,dt){
+ for(const c of cars){if(c.dead){c.m.visible=false;continue}const m=c.m,u=m.userData;m.position.set(lerp(c.px,c.x,f),lerp(c.py,c.y,f),lerp(c.pz,c.z,f));m.rotation.y=c.pa+wrap(c.a-c.pa)*f;m.rotation.x=lerp(m.rotation.x,c.air?clamp(-c.vy*.03,-.35,.3):clamp(-Math.atan2(c.vy,Math.max(8,c.vf)),-.4,.4),.2);
+  u.b.rotation.z=lerp(u.b.rotation.z,clamp(-c.w*c.vf*.0022,-.13,.13),.15);u.fr.forEach(w=>w.rotation.y=-c.steer*.45);u.roll+=c.vf*dt/.5;u.spin.forEach(w=>w.rotation.x=u.roll);u.fl.visible=c.boost>0;if(c.boost>0)u.fl.scale.set(1,1,.7+Math.random()*.6);u.bs.visible=!c.air;u.tl.color.set(c.brk||c.hand?0xff3a22:0x9c1c14);if(u.bar){const q=performance.now()/140&1;u.bar.children[0].material.color.set(q?0xff2a2a:0x4a1010);u.bar.children[1].material.color.set(q?0x10204a:0x3a7aff)}m.visible=!(c.blink&&(c.blink*10&1))}
+ if(!me)return;const t=me.m.position,port=cam.aspect<1,menu=mode==='menu';
+ if(menu){if(!calm)orbit+=dt*(showT>0?.35:.05);showT-=dt;const near=showT>0,l=near?me.m.position:cars[Math.min(3,cars.length-1)].m.position,w=innerWidth,h=innerHeight,pn=document.querySelector('#ui .panel'),r0=pn?pn.getBoundingClientRect():null,side=uiOn==='side'&&w>820;
+  cam.setViewOffset(w,h,side?-r0.width/2:0,r0&&!side&&uiOn!=='full'?clamp(h-r0.top,0,h*.66)/2:0,w,h);
+  if(near){ct.set(l.x,l.y+.7,l.z);const r=port?17:15;cam.position.set(l.x+Math.sin(orbit)*r,l.y+(port?11:7),l.z+Math.cos(orbit)*r);cam.lookAt(ct)}
+  else{const r=port?235:205;ct.lerp(l,snap||wasNear?1:.03);cam.position.set(ct.x*.5+Math.sin(orbit)*r*.62,port?165:122,ct.z*.5+Math.cos(orbit)*r*.62);cam.lookAt(ct.x*.7,0,ct.z*.7)}wasNear=near;snap=false}
+ else{if(cam.view)cam.clearViewOffset();const sp=Math.hypot(me.vx,me.vz),fixed=save.view===0,yaw=fixed?Math.PI:me.a+(sp>6?wrap(Math.atan2(me.vx,me.vz)-me.a)*.6:0);camYaw=fixed?Math.PI:camYaw+wrap(yaw-camYaw)*(1-Math.exp(-dt*3.2));
+  // Fixed view: always looks the same way, tilted about 52 degrees down, and leads the car slightly
+  const tilt=fixed?.91:1.02,D=(port?78:62)+sp*(fixed?.3:.12)+(E.type==='outrun'||E.type==='boss'?8:0),h=D*Math.sin(tilt),b=D*Math.cos(tilt),ah=5+sp*.2,s=Math.sin(camYaw),k=Math.cos(camYaw);shake*=Math.exp(-dt*7);const q=calm?0:shake*1.1,lx=fixed?me.vx*(port?.18:.36):s*ah,lz=fixed?me.vz*.32+(port?4:0):k*ah,m=1-Math.exp(-dt*(fixed?4:9));
+  ct.x=lerp(ct.x,t.x+lx,m);ct.z=lerp(ct.z,t.z+lz,m);ct.y=lerp(ct.y,t.y,.08);if(snap||ct.distanceTo(t)>60)ct.set(t.x+lx,t.y,t.z+lz);
+  cam.position.set(ct.x-s*b+(Math.random()-.5)*q,ct.y+h,ct.z-k*b+(Math.random()-.5)*q);cam.lookAt(ct.x,ct.y,ct.z);snap=false}
+ const wide=menu&&showT<=0,fx=wide?0:t.x,fz=wide?0:t.z-(menu?0:14),big=wide?170:menu?24:66;if(sun.shadow.camera.right!==big){Object.assign(sun.shadow.camera,{left:-big,right:big,top:big,bottom:-big,far:wide?560:220});sun.shadow.camera.updateProjectionMatrix()}
+ const sd=wide?230:85,fy=wide?0:t.y;sun.target.position.set(fx,fy,fz);sun.position.set(fx+sd*.55,fy+sd,fz+sd*.35);const tr=world.userData.train;if(tr&&!paused){tr.position.x+=dt*30;if(tr.position.x>300)tr.position.x=-230}
+ const n=W.dark;beam.intensity=n?1.7:0;if(n){const s=Math.sin(me.m.rotation.y),k=Math.cos(me.m.rotation.y);beam.position.set(t.x-s*1,t.y+4.5,t.z-k*1);beam.target.position.set(t.x+s*22,t.y,t.z+k*22)}
+ drawFight(dt);world.userData.sea.position.y=calm?0:Math.sin(performance.now()/1400)*.12;puffStep(paused?0:dt);weather(paused?0:dt,ct.x,Math.max(0,ct.y),ct.z);R.render(scene,cam)}
+let last=0,acc=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(!paused){acc+=dt;while(acc>=DT){tick(DT);acc-=DT}}if(mode!=='menu')hud(dt);hum();music();draw(paused?1:acc/DT,dt)}
+backdrop();screens.home();if(!window.__hold)requestAnimationFrame(frame);

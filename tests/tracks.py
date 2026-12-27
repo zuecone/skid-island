@@ -1,0 +1,6 @@
+"""Every track must be drivable: no bend tighter than the walls, no roads touching, and every jump clearable."""
+from harness import game
+with game() as pg:
+    for r in pg.evaluate('''()=>{const out=[];const chk=(d)=>{const t=makeTrack(d);let k=0,w=0,cl=99,sep=99,at='';for(let i=0;i<t.n;i++){if(Math.abs(t.K[i])>k){k=Math.abs(t.K[i]);w=i}for(let j=i+20;j<i+t.n-20;j++){const q=j%t.n,h=Math.hypot(t.P[i].x-t.P[q].x,t.P[i].z-t.P[q].z),y=Math.abs(t.H[i]-t.H[q]);if(h<16.5){if(y<cl){cl=y;at=[t.P[i].x|0,t.P[i].z|0]+''}}}}return[d.name,'length',t.n*2,'tightest',(1/k).toFixed(1),[t.P[w].x|0,t.P[w].z|0]+'','clearance',cl.toFixed(1),at,'gap',t.gap].join(' ')};
+      for(const d of TRACKS)out.push(chk(d));for(let i=1;i<=12;i++)out.push('gen '+chk(genTrack(i*7919,'palm')));return out}'''): print(r)
+    for r in pg.evaluate('''()=>{const out=[];for(const d of [...TRACKS,...[1,2,3,4].map(i=>genTrack(i*7919,['neon','moon','toy','lava'][i-1]))]){const w=LOOKS[d.look].skies[0];startEvent({type:'sprint',track:d,wx:w,depth:2,quickStart:1},newPlayer({car:'scout',guns:[]}),()=>{});let falls=0;botOn();let n=0;const f=fell;fell=c=>{falls++;f(c)};while(mode!=='menu'&&n++<60*150)tick(DT);fell=f;out.push([d.name,'par',E.lapPar.toFixed(1),'result',E.res&&E.res.text,'falls',falls,'taken',P.taken|0,'secs',time|0].join(' '))}return out}'''): print(r)

@@ -1,0 +1,17 @@
+"""Clicks through the real buttons like a new player would, including closing and reopening the game mid-run."""
+from harness import game,BOT
+with game() as pg:
+    pg.evaluate("botOn()"); s=lambda:pg.evaluate("[mode,uiOn,document.querySelector('#ui h2')?.textContent||'',run?run.stage:-1].join(' | ')")
+    print('first',s(),pg.evaluate("openTracks().map(t=>t.id)+' cars '+CARS.filter(ownsCar).map(c=>c.id)"))
+    pg.click('text=Start a run'); pg.click('.cars >> text=Brute'); print('locked car button:',pg.inner_text('.go')); pg.evaluate("for(let i=0;i<30;i++)tick(DT);draw(1,DT)"); pg.screenshot(path='/tmp/skid/garage.png')
+    pg.click('text=Back'); print('car after back',pg.evaluate("meta.carNow")); pg.click('text=Start a run'); pg.click('text=Start the run'); print(s())
+    pg.click('.card >> nth=0'); print('in event',s(),pg.evaluate("E.type")); pg.evaluate("for(let i=0;i<300;i++)tick(DT);hud(1);draw(1,DT)")
+    pg.click('#pause'); print('paused',pg.evaluate('paused'),s()); pg.click('text=Resume'); pg.evaluate("play()"); print('after',s())
+    if pg.locator('[data-a^=take]').count(): pg.click('[data-a="take:0"]')
+    elif pg.locator('text=Next').count(): pg.click('text=Next')
+    print('next',s()); pg.reload(); pg.wait_for_timeout(500); pg.evaluate(BOT); print('reopened',s(),pg.inner_text('.menu >> nth=0').replace('\n',' '))
+    if pg.locator('text=Continue run').count(): pg.click('text=Continue run'); print('resumed',s())
+    pg.evaluate("ACT.home()")
+    for t in ['Garage','Progress','Options']: pg.click(f'.menu.small >> text={t}'); print(t,s()); pg.click('text=Back')
+    pg.click('text=Your art'); print('art',pg.is_visible('#artP')); pg.click('#artOK'); pg.click('text=Quick race'); pg.click('.evs >> text=Swarm'); pg.click('text=Go >> nth=0'); pg.evaluate("botOn();play()"); print('quick done',s())
+    pg.evaluate("ACT.home();ACT.options()"); pg.click('text=Unlock everything'); print('all',pg.evaluate("openTracks().length+' '+CARS.filter(ownsCar).length")); print('errors',pg.errors)

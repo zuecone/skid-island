@@ -1,0 +1,22 @@
+'use strict';
+// ───────────── Skid marks, smoke, weather ─────────────
+const SN=touch?6000:12000,sg=new THREE.BufferGeometry(),sp3=new Float32Array(SN*18);let si=0;sg.setAttribute('position',new THREE.BufferAttribute(sp3,3).setUsage(THREE.DynamicDrawUsage));
+const skid=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({color:0x12161a,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:2}));skid.frustumCulled=false;scene.add(skid);
+function skidReset(){sp3.fill(0);sg.attributes.position.needsUpdate=true;skid.material.opacity=W.id===2?.2:W.dark?.6:.42}
+function marks(c){const on=!c.air&&(c.slip>4.2||c.brk&&c.vf>14);const s=Math.sin(c.a),k=Math.cos(c.a),now=[];
+ for(const q of[-1,1]){const x=c.x-s*1.35-k*q,z=c.z-k*1.35+s*q;now.push([x-k*.17,z+s*.17,x+k*.17,z-s*.17])}
+ if(on&&c.mk){const y0=c.my+.1,y1=c.y+.1;for(let i=0;i<2;i++){const a=c.mk[i],b=now[i];sp3.set([a[0],y0,a[1],a[2],y0,a[3],b[0],y1,b[1],a[2],y0,a[3],b[2],y1,b[3],b[0],y1,b[1]],si*18);si=(si+1)%SN}sg.attributes.position.needsUpdate=true}
+ c.mk=on?now:null;c.my=c.y}
+const PN=touch?150:260,puffs=[],pm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),lam(0xffffff,{transparent:true,opacity:.55,depthWrite:false}),PN);pm.frustumCulled=false;scene.add(pm);
+let pi=0;for(let i=0;i<PN;i++){puffs.push({t:0});pm.setColorAt(i,new THREE.Color(1,1,1))}
+const pc=new THREE.Color(),po=new THREE.Object3D();
+function puff(x,y,z,vx,vz,s,col){const p=puffs[pi];Object.assign(p,{x,y,z,vx,vz,s,t:1,r:Math.random()*6});pm.setColorAt(pi,pc.set(col));pm.instanceColor.needsUpdate=true;pi=(pi+1)%PN}
+function puffAt(c,n,col){if(sim)return;for(let i=0;i<n;i++)puff(c.x+Math.random()*3-1.5,c.y+.4,c.z+Math.random()*3-1.5,Math.random()*8-4,Math.random()*8-4,1.1,col||0xeeeeee)}
+function smoke(c){const grass=rough(c);if(c.air)return;if(c.slip>5.5||(grass&&c.vf>9)||(c.boost>0)){if(Math.random()<.55){const q=Math.random()<.5?-1:1,s=Math.sin(c.a),k=Math.cos(c.a);
+ puff(c.x-s*1.6-k*q,c.y+.3,c.z-k*1.6+s*q,c.vx*.15+Math.random()*2-1,c.vz*.15+Math.random()*2-1,c.boost>0?.6:.85,c.boost>0?0xff9a3c:grass?(W.id===2?0xffffff:0xb79a68):c.charge>.45&&c.human?0xffe08a:W.id===1?0xbfd4dc:0xf2f2f2)}}}
+function puffStep(dt){for(let i=0;i<PN;i++){const p=puffs[i];if(p.t>0){p.t-=dt*1.25;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=dt*1.6;po.position.set(p.x,p.y,p.z);po.rotation.set(p.r,p.r+p.t,0);po.scale.setScalar(Math.max(.001,p.s*Math.sin(Math.max(0,p.t)*Math.PI)**.6*(1.7-p.t*.8)))}else{po.scale.setScalar(.0001);po.position.set(0,-50,0)}po.updateMatrix();pm.setMatrixAt(i,po.matrix)}pm.instanceMatrix.needsUpdate=true}
+const DN=700,dp=new Float32Array(DN*6),dg=new THREE.BufferGeometry(),drops=[];dg.setAttribute('position',new THREE.BufferAttribute(dp,3));for(let i=0;i<DN;i++)drops.push([Math.random()*110-55,Math.random()*40,Math.random()*110-55]);
+const rain=new THREE.LineSegments(dg,new THREE.LineBasicMaterial({color:0xd4ecf5,transparent:true,opacity:.5}));const fg=new THREE.BufferGeometry(),fp=new Float32Array(DN*3);fg.setAttribute('position',new THREE.BufferAttribute(fp,3));
+const flakes=new THREE.Points(fg,new THREE.PointsMaterial({color:0xffffff,size:.55}));rain.frustumCulled=flakes.frustumCulled=false;scene.add(rain,flakes);
+function weather(dt,cx,cy,cz){const r=W.id===1,s=W.id===2;rain.visible=r;flakes.visible=s;if(!r&&!s)return;const m=(v,c)=>((v-c+55)%110+110)%110-55+c;
+ drops.forEach((d,i)=>{d[1]-=dt*(r?62:9);if(s)d[0]+=Math.sin(d[1]+i)*dt*2;if(d[1]<0)d[1]+=40;const x=m(d[0],cx),z=m(d[2],cz),y=cy+d[1];if(r)dp.set([x,y,z,x+.25,y+1.7,z],i*6);else fp.set([x,y,z],i*3)});(r?dg:fg).attributes.position.needsUpdate=true}
