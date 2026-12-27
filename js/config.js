@@ -33,6 +33,8 @@ const KINDS=[
   cab:[[-1.6,.76],[.05,.72],[-1.35,.66],[-.3,.62],1.62]}];
 // Aiming, in radians and seconds. cone: how far off the nose guns reach. wide: the same while drifting or boosting.
 const AIM={cone:.6,wide:1.15,range:46,lock:.75,driftLock:2,grace:.35,keep:.5,dmg:1.6,mark:.08};
+// Camera distance for close, normal and far
+const ZOOM=[.85,1.24,1.55];
 // Seconds before weapons work at the start of an event. Your own first drift boost arms your guns sooner.
 const ARM={brawl:6,hunt:3,getaway:3,swarm:1.2,boss:3};
 // Bosses raise a shield at these parts of their health. Only charged shots, boosts and specials do full damage to it.

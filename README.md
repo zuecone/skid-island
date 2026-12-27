@@ -44,6 +44,7 @@ The tests drive the real game with a stand-in player. They need Python, Playwrig
     python3 tests/garage.py                                  # changing the car while it drives, and keeping tracks
     python3 tests/menufog.py                                 # menus are clear after a foggy event
     python3 tests/knockout.py                                # how long Knockout lasts, and who goes out
+    python3 tests/arrows.py                                  # arrows for enemies out of sight
     python3 tests/hover.py                                   # buttons stay readable when pointed at
     python3 tests/clicks.py                                  # the menus, as a new player
     python3 tests/layout.py                                  # menus fit at every window size

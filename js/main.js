@@ -11,6 +11,15 @@ function hud(dt){if(flashT>0&&(flashT-=dt)<=0)$('big').textContent='';hurtFlash=
  if(boss){$('bossbar').firstElementChild.style.width=clamp(boss.hp/boss.maxhp*100,0,100)+'%';$('bossbar').lastElementChild.style.width=clamp(boss.sh/boss.sh0*100,0,100)+'%'}
  mapc.clearRect(0,0,224,224);mapc.drawImage(mb,0,0);for(const o of foes)if(o.type!=='dart')dot(o,5,'#f2543d');if(boss)for(const p of boss.pts)dot(p,10,'#c92a24');if(E.ro)dot(roadAt(E.rs),12,'#f59a23');for(const c of cars)if(c!==me&&!c.dead)dot(c,7,hex(c.role==='cop'?0x3f6bff:c.color));if(E.type==='knockout'){const l=koLast();if(l)dot(l,15,'#ff3f8a'),dot(l,8,hex(l.color))}if(!me.dead)dot(me,11,hex(me.color))}
 
+// ───────────── Arrows at the edge of the screen: where the enemies you cannot see are ─────────────
+const edgeEls=Array.from({length:6},()=>{const e=document.createElement('div');e.hidden=true;e.innerHTML='<svg viewBox="0 0 40 40"><path d="M37 20L15 6v28z"/><circle cx="14" cy="20" r="11"/></svg><b></b>';$('edge').appendChild(e);return e}),ev3=new THREE.Vector3();
+function edges(){const l=[];if(mode==='race'&&E&&E.def.fight&&!me.dead&&!paused){const w=innerWidth,h=innerHeight,mx=44,mt=boss?104:72,mb=Math.min(96,h*.2);cam.updateMatrixWorld();
+  eachFoe(o=>{const p=aimAt(o),m=Math.sqrt(dist2(p,me))*1;if(m>(o===boss?400:o.role==='flee'?260:o.role==='rival'?55:95))return;ev3.set(p.x,p.y+1,p.z).project(cam);let x=ev3.x,y=ev3.y;if(ev3.z>1){x=-x;y=-y}if(Math.abs(x)<.96&&y<.94&&y>-.94&&ev3.z<1)return;
+   const X=x*w/2,Y=-y*h/2,k=Math.min((w/2-mx)/Math.max(1,Math.abs(X)),Y<0?(h/2-mt)/-Y:(h/2-mb)/Math.max(1,Y));l.push({x:w/2+X*k,y:h/2+Y*k,a:Math.atan2(Y,X),m,n:1,big:o===boss})});
+  // enemies in the same direction share one arrow, with how many there are
+  l.sort((a,b)=>a.m-b.m);for(let i=0;i<l.length;i++)for(let j=l.length-1;j>i;j--)if(Math.hypot(l[i].x-l[j].x,l[i].y-l[j].y)<74){l[i].n+=l[j].n;l[i].big=l[i].big||l[j].big;l.splice(j,1)}}
+ edgeEls.forEach((e,i)=>{const q=l[i];e.hidden=!q;if(!q)return;const s=(q.big?1.35:clamp(1.5-q.m/150,.95,1.3)).toFixed(2);e.style.transform=`translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) translate(-50%,-50%) scale(${s})`;e.firstChild.style.transform=`rotate(${q.a.toFixed(3)}rad)`;e.lastChild.textContent=q.n>1?q.n:'';e.className=q.m<34?'close':''})}
+
 // ───────────── One tick of the game, 60 times a second ─────────────
 const DT=1/60;
 function tick(dt){
@@ -37,13 +46,14 @@ function draw(f,dt){wearGuns();
   // Fixed view: always looks the same way, tilted about 52 degrees down, and leads the car slightly
   // it pulls back a little while you are in the air
   lift=lerp(lift,me.air&&!me.dead?clamp(3+me.airT*9,0,12):0,1-Math.exp(-dt*4));
-  const tilt=low?.44:fixed?.91:1.02,D=((low?port?30:23:port?78:62)+sp*(low?.08:fixed?.3:.12)+(E.type==='outrun'||E.type==='boss'?low?3:8:0)+lift*(low?.4:1))*[.78,1,1.28][save.zoom],h=D*Math.sin(tilt),b=D*Math.cos(tilt),ah=low?9:5+sp*.2,s=Math.sin(camYaw),k=Math.cos(camYaw);shake*=Math.exp(-dt*7);const q=calm?0:shake*1.1,lx=fixed?me.vx*(port?.18:.36):s*ah,lz=fixed?me.vz*.32+(port?4:0):k*ah,m=1-Math.exp(-dt*(fixed?4:9));
+  const tilt=low?.44:fixed?.91:1.02,D=((low?port?30:23:port?78:62)+sp*(low?.08:fixed?.3:.12)+(E.type==='outrun'||E.type==='boss'?low?3:8:0)+lift*(low?.4:1))*ZOOM[save.zoom],h=D*Math.sin(tilt),b=D*Math.cos(tilt),ah=low?9:5+sp*.2,s=Math.sin(camYaw),k=Math.cos(camYaw);shake*=Math.exp(-dt*7);const q=calm?0:shake*1.1,lx=fixed?me.vx*(port?.18:.36):s*ah,lz=fixed?me.vz*.32+(port?4:0):k*ah,m=1-Math.exp(-dt*(fixed?4:9));
   ct.x=lerp(ct.x,t.x+lx,m);ct.z=lerp(ct.z,t.z+lz,m);ct.y=lerp(ct.y,t.y,.08);if(snap||ct.distanceTo(t)>60)ct.set(t.x+lx,t.y,t.z+lz);
+  if(E&&E.tw.fog&&scene.fog){scene.fog.near=D*.9;scene.fog.far=D*1.62}
   cam.position.set(ct.x-s*b+(Math.random()-.5)*q,ct.y+h,ct.z-k*b+(Math.random()-.5)*q);cam.lookAt(ct.x,ct.y,ct.z);snap=false}
- const wide=menu&&showT<=0,fx=wide?0:t.x,fz=wide?0:t.z-(menu?0:14),big=wide?170:menu?24:66;if(sun.shadow.camera.right!==big){Object.assign(sun.shadow.camera,{left:-big,right:big,top:big,bottom:-big,far:wide?560:220});sun.shadow.camera.updateProjectionMatrix()}
+ const wide=menu&&showT<=0,fx=wide?0:t.x,fz=wide?0:t.z-(menu?0:14),big=wide?170:menu?24:66*Math.max(1,ZOOM[save.zoom]);if(sun.shadow.camera.right!==big){Object.assign(sun.shadow.camera,{left:-big,right:big,top:big,bottom:-big,far:wide?560:220});sun.shadow.camera.updateProjectionMatrix()}
  const sd=wide?230:85,fy=wide?0:t.y;sun.target.position.set(fx,fy,fz);sun.position.set(fx+sd*.55,fy+sd,fz+sd*.35);const tr=world.userData.train;if(tr&&!paused){tr.position.x+=dt*30;if(tr.position.x>300)tr.position.x=-230}
  const n=W.dark;beam.intensity=n?1.7:0;if(n){const s=Math.sin(me.m.rotation.y),k=Math.cos(me.m.rotation.y);beam.position.set(t.x-s*1,t.y+4.5,t.z-k*1);beam.target.position.set(t.x+s*22,t.y,t.z+k*22)}
- drawFight(dt);world.userData.sea.position.y=calm?0:Math.sin(performance.now()/1400)*.12;puffStep(paused?0:dt);weather(paused?0:dt,ct.x,Math.max(0,ct.y),ct.z);R.render(scene,cam)}
+ drawFight(dt);world.userData.sea.position.y=calm?0:Math.sin(performance.now()/1400)*.12;puffStep(paused?0:dt);weather(paused?0:dt,ct.x,Math.max(0,ct.y),ct.z);edges();R.render(scene,cam)}
 let last=0,acc=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(mode==='race'&&!paused&&E.log){E.log.frames++;E.log.t2=(E.log.t2||0)+dt;if(dt>.034)E.log.slow++}padMenu(dt);if(!paused){stopT=Math.max(0,stopT-dt);acc+=dt*(stopT>0?.06:1)*(mode==='race'&&me.air&&me.airT>.2&&!calm?.78:1); // big jumps play slightly slowed
   while(acc>=DT){tick(DT);acc-=DT}}if(mode!=='menu')hud(dt);hum();music();draw(paused?1:acc/DT,dt)}
