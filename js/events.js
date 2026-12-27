@@ -15,8 +15,9 @@ const timer=()=>Math.max(0,E.limit-E.t);
 const EVENTS={
  sprint:{name:'Sprint',col:'#2f9bff',goal:'Finish in the top {n}. First place earns 3 stars.',laps:2,setup(){meCar(grid(7,'rival'))},lap(){raceEnd()},hud:()=>[nth(place()),'/'+ranked().length,lapText()]},
  brawl:{name:'Combat race',col:'#f2543d',fight:1,rivalGuns:1,rivalsBack:1,goal:'A race where everyone is armed. Finish in the top {n}.',laps:2,setup(){meCar(grid(7,'rival',{hp:150}))},lap(){raceEnd()},hud:()=>[nth(place()),'/'+ranked().length,lapText()]},
- knockout:{name:'Knockout',col:'#b06cf0',goal:'Every few seconds, last place is out. Be the last one left.',setup(){meCar(grid(7,'rival'));E.limit=11},
-  tick(){if(E.t>=E.limit){const r=ranked().filter(c=>!c.out),l=r[r.length-1];E.t=0;E.limit=Math.max(7,E.limit-.5);const left=r.length-1;if(l===me)return E.end(r.length<=E.need,r.length===2?2:r.length<=E.need?1:0,'You were '+nth(r.length)+' of 8');l.out=8-left;l.dead=true;l.m.visible=false;boom(l,3);flash(l.name+' is out',1.2);if(left===1)E.end(true,3,'Last one standing')}},hud:()=>{const r=ranked().filter(c=>!c.out);return[nth(r.indexOf(me)+1),'/'+r.length,'Next out in '+Math.ceil(timer())]}},
+ knockout:{name:'Knockout',col:'#b06cf0',goal:'When the clock hits zero, last place is out. Be the last one left.',setup(){meCar(grid(7,'rival'));E.limit=E.wait=KO[0];E.nOut=0;E.beat=0},
+  tick(){const left=E.limit-E.t,n=Math.ceil(left);if(n<=5&&n>0&&n!==E.beat){beep(n<=3?660:440,n<=3?.16:.09);if(n<=3){if(innerHeight>500)flash(n,.8);if(koLast()===me&&!calm)shake=Math.max(shake,.25)}}E.beat=n;
+   if(left<=0){const r=koLeft(),l=r[r.length-1];E.t=0;E.nOut++;E.limit=E.wait=Math.max(KO[3],KO[1]-(E.nOut-1)*KO[2]);const more=r.length-1;if(l===me)return E.end(r.length<=E.need,r.length===2?2:r.length<=E.need?1:0,'You were '+nth(r.length)+' of 8');l.out=8-more;l.dead=true;l.m.visible=false;boom(l,3);burst(l,16,l.color,.8);sfx('crunch');flash(l.name+' is out',1.4);if(more===1)E.end(true,3,'Last one standing')}},hud:()=>{const r=koLeft();return[nth(r.indexOf(me)+1),'/'+r.length,r.length>2?r.length+' cars left':'Just the two of you']}},
  swarm:{name:'Swarm',col:'#ffb000',fight:1,swarm:1,goal:'Survive until the timer runs out. Wreck plenty for more stars.',setup(){meCar(0);E.limit=42+Math.min(8,E.depth*4);E.target=24+E.depth*14;E.sp=1},
   tick(dt){const f=E.t/E.limit;if((E.sp-=dt)<=0){E.sp=lerp(2.1,.95,f)/(.85+E.depth*.13)/(E.tw.crowd?1.6:1)/DIFF[E.diff].more;const s=absS(me)+20+Math.random()*15,o=()=>(Math.random()-.5)*11,r=Math.random();const kind=r<.62?'dart':r<.78?'spit':r<.92?'bomb':'turret';if(foes.length<(touch?42:64)){if(kind==='dart'){const n=2+(f>.5)+(E.depth>3);for(let i=0;i<n;i++)addFoe('dart',s+i*1.5,o())}else addFoe(kind,s,kind==='turret'?(Math.random()<.5?-6:6):o())}}
    if(f>.45&&!E.tank){E.tank=1;addFoe('tank',absS(me)+24,0)}if(E.depth>3&&f>.75&&E.tank===1){E.tank=2;addFoe('tank',absS(me)+24,2)}
@@ -35,6 +36,12 @@ const EVENTS={
  trial:{name:'Time trial',col:'#19b3a6',goal:'A few laps, just you and the clock. Your best lap counts.',laps:2,setup(){meCar(0);E.gold=E.lapPar*1.02;E.silver=E.lapPar*1.1;E.bronze=E.lapPar*1.24},lap(){const t=me.best;E.end(t<=E.bronze,t<=E.gold?3:t<=E.silver?2:t<=E.bronze?1:0,'Best lap '+fmt(t))},hud:()=>[fmt(Math.max(0,time-me.t0)).slice(0,-1),'',lapText()+'   3 stars: '+fmt(E.gold)]},
  boss:{name:'Boss',col:'#c92a24',fight:1,goal:'Wreck it before it gets away.',setup(){meCar(0);E.limit=BOSSES[E.boss].time},begin(){addBoss(E.boss)},
   tick(){if(!boss)return;if(E.bossDown)return E.end(true,timer()>30?3:timer()>12?2:1,BOSSES[E.boss].name+' is scrap');if(E.t>=E.limit)E.end(false,0,BOSSES[E.boss].name+' got away')},hud:()=>[Math.ceil(timer()),'s','Wreck '+BOSSES[E.boss].name+(boss?', '+Math.round(Math.abs(boss.s-absS(me))*2)+' m '+(boss.s>=absS(me)?'ahead':'behind'):'')]}};
+// Knockout: who is still in, who would go next, and the clock at the top of the screen
+const koLeft=()=>ranked().filter(c=>!c.out),koLast=()=>{const r=koLeft();return r[r.length-1]};
+function koHud(){const on=E.type==='knockout'&&mode!=='count',el=$('ko');el.hidden=!on;$('hud').classList.toggle('kohud',E.type==='knockout');if(!on)return;const r=koLeft(),last=r[r.length-1],i=r.indexOf(me),left=timer(),mine=last===me,near=left<5.05,m=(a,b)=>Math.max(1,Math.round(Math.abs(absS(a)-absS(b))*2));
+ el.className=mine?'mine':near?'near':'';$('koN').textContent=Math.ceil(left);$('koB').style.width=clamp(left/E.wait*100,0,100)+'%';
+ $('koT').textContent=mine?'You are last!':'Out next: '+last.name;$('koS').textContent=mine?`Pass ${r[i-1].name}, ${m(r[i-1],me)} m ahead`:`You are ${m(me,last)} m clear`;
+ const dots=8-r.length;if($('koD').dataset.n!==String(dots)){$('koD').dataset.n=dots;$('koD').innerHTML=Array.from({length:8},(_,k)=>`<i class="${k<8-dots?'':'x'}"></i>`).join('')}}
 const lapText=()=>`Lap ${clamp(me.lap+1,1,E.laps)} of ${E.laps}`;
 
 function startEvent(spec,player,after){

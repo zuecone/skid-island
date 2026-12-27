@@ -12,7 +12,7 @@ const pl={shot:new Pool(ico(.3,1),glowM(),260),foeShot:new Pool(ico(.55,1),glowM
  disc:new Pool(new THREE.CircleGeometry(1,22).rotateX(-Math.PI/2),glowM({transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),90),
  ring:new Pool(new THREE.RingGeometry(.86,1,40).rotateX(-Math.PI/2),glowM({transparent:true,opacity:.85,depthWrite:false,side:2}),40),
  gem:new Pool(new THREE.OctahedronGeometry(.5,0),lam(0xffffff,{emissive:0x664400}),140),
- bar:new Pool(new THREE.PlaneGeometry(1,1),glowM({depthTest:false,transparent:true}),110),
+ bar:new Pool(new THREE.PlaneGeometry(1,1),glowM({depthTest:false,transparent:true}),190),
  chunk:new Pool(new THREE.BoxGeometry(1,1,1),lam(0xffffff),90,true),
  bubble:new Pool(new THREE.SphereGeometry(2.9,20,14),glowM({transparent:true,opacity:.28,depthWrite:false}),8)};
 pl.bar.m.renderOrder=9;
@@ -190,6 +190,7 @@ function drawFight(dt){const on=E&&P&&mode!=='menu';if(on){const spin=performanc
   for(const g of gems)if(g.t>2||Math.sin(g.t*20)>0)pl.gem.put(g.x,g.y+Math.sin(spin+g.x)*.15,g.z,0,spin*.6,0,.9,1.1,.9,0xffc93c);
   const face=Math.atan2(cam.position.x-ct.x,cam.position.z-ct.z),tip=-.9,hp=(x,y,z,f,w)=>{pl.bar.put(x,y,z,tip,face,0,w+.24,.52,1,0x10303a);pl.bar.put(x-Math.cos(face)*w*(1-f)/2,y+.03,z+Math.sin(face)*w*(1-f)/2,tip,face,0,Math.max(.01,w*f),.3,1,f>.5?0x3ecf8e:f>.25?0xffc93c:0xf2543d)};
   for(const o of foes)if(o.hp<o.maxhp&&o.maxhp>30)hp(o.x,o.y+2.4,o.z,Math.max(0,o.hp/o.maxhp),2.4);for(const c of cars)if(c.foe&&!c.dead&&c.hp<c.maxhp)hp(c.m.position.x,c.m.position.y+3,c.m.position.z,Math.max(0,c.hp/c.maxhp),2.8);
+  if(E.type==='knockout'&&mode==='race'){const l=koLast();if(l&&!l.dead){const p=l.m.position,hurry=timer()<5,b=Math.abs(Math.sin(performance.now()/(hurry?110:260)))*.7,q=1.15+(hurry?.25:0);for(const s of[-1,1]){pl.bar.put(p.x,p.y+4.3+b,p.z,tip,face,s*.785,.75*q,2.9*q,1,0x10303a);pl.bar.put(p.x,p.y+4.3+b,p.z+.02,tip,face,s*.785,.42*q,2.55*q,1,0xff3f8a)}pl.ring.put(p.x,p.y+.2,p.z,0,0,0,2.9+b*.5,1,2.9+b*.5,0xff3f8a)}}
   for(const c of cars)if(c.air&&!c.dead&&T.ty[c.k]!=='g')pl.disc.put(c.m.position.x,roadY(c)+.12,c.m.position.z,0,0,0,1.7,1,1.7,0x000000);
   if(P.shield>0||P.ramT>0)pl.bubble.put(me.m.position.x,me.m.position.y+.9,me.m.position.z,0,spin*.2,0,1,.8,1,P.ramT>0?0xff9a3c:0x7fe8ff);
   if(boss){boss.g.visible=boss.hp>0;boss.hit=Math.max(0,boss.hit-dt);if(boss.sh>0&&boss.hp>0)for(const q of boss.pts)pl.bubble.put(q.x,q.y+.6,q.z,0,spin*.3,0,q.r*.46,q.r*.4,q.r*.46,boss.hit>.05?0xffffff:0xff3f8a)}

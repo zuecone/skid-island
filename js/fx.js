@@ -34,6 +34,8 @@ function patchShape(z,r,wobble){if(z.rim&&z.rimT===T)return z.rim;let k=0,b=1e9;
 function patchV(l,i,f,up,A){const j=patchN*3,c=patchN*4;for(let q=0;q<3;q++)patchP[j+q]=l[q]+(l[i*3+q]-l[q])*f;patchP[j+1]+=up;patchC[c]=patchCol.r;patchC[c+1]=patchCol.g;patchC[c+2]=patchCol.b;patchC[c+3]=A;patchN++}
 // from and to are parts of the full size: 0 to 1 fills it, .86 to 1 draws a ring
 function patch(l,from,to,col,A,up){if(patchN+RIM*6>patchMax||to<=0)return;patchCol.set(col);for(let i=0;i<RIM;i++){const a=i+1,b=(i+1)%RIM+1;patchV(l,a,from,up,A);patchV(l,a,to,up,A);patchV(l,b,to,up,A);if(from>0){patchV(l,a,from,up,A);patchV(l,b,to,up,A);patchV(l,b,from,up,A)}}}
+// One four-sided piece of road colour, from four points
+function quad(a,b,c,d,col,A,up){if(patchN+6>patchMax||A<=0)return;patchCol.set(col);for(const p of[a,b,c,b,d,c]){const j=patchN*3,k=patchN*4;patchP[j]=p.x;patchP[j+1]=p.y+up;patchP[j+2]=p.z;patchC[k]=patchCol.r;patchC[k+1]=patchCol.g;patchC[k+2]=patchCol.b;patchC[k+3]=A;patchN++}}
 function patchEnd(){patchG.setDrawRange(0,patchN);patchG.attributes.position.needsUpdate=true;patchG.attributes.color.needsUpdate=true;patchN=0}
 
 // ───────────── Soft clouds: steam, spray, fire and glowing dust ─────────────

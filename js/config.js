@@ -39,4 +39,6 @@ const ARM={brawl:6,hunt:3,getaway:3,swarm:1.2,boss:3};
 const SHIELD={at:[.67,.34],size:.13,cold:.12,max:15,surge:15};
 // Laps: about this many seconds of racing, so short tracks get more laps. [seconds, fewest, most]
 const LAPS={sprint:[112,3,5],brawl:[112,3,5],getaway:[80,2,4],trial:[95,3,4]};
-const BUILD=11; // raise this with every balance change, so play data can be compared
+// Knockout: seconds before the first car goes, before the second, how much shorter each wait gets, and the shortest wait
+const KO=[26,17,1,12];
+const BUILD=12; // raise this with every balance change, so play data can be compared

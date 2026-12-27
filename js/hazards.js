@@ -2,10 +2,12 @@
 // ───────────── Things that live on the road: boost strips, and one moving danger for each theme ─────────────
 // roll: something heavy crosses from side to side. jet: one half of the road at a time, with a red warning first.
 const HAZ={palm:['jet','Blowholes',0xdff6ff],canyon:['roll','Boulders',0xc9683a],birch:['roll','Rolling logs',0x8a5a34],neon:['jet','Laser gates',0xff3f8a],haunt:['roll','Giant pumpkins',0xf08a1c],toy:['roll','Marbles',0x3f8cff],lava:['jet','Fire jets',0xff7a1c],moon:['roll','Moon rocks',0xa3a5ae]};
-const JET={warn:.9,on:1.05};
+const JET={warn:1.2,on:2.2}; // long enough that the side you see open is usually still open when you get there
 function placeRoadThings(){const n=T.n,free=(i,a,b,bend,lip)=>{for(let k=a;k<=b;k++){const j=(i+k+n)%n;if(Math.abs(T.K[j])>bend||T.ty[j]==='g'||T.ty[j]==='d')return false}for(const q of T.kicks||[])if(i+b>q.k-6&&i+a<q.k+34)return false;for(const g of T.gaps){const d=(i-g.l+n)%n;if(d<16||lip&&(g.g-i+n)%n<36)return false}return true};
  const taken=[],far=(i,m)=>taken.every(t=>Math.min((i-t+n)%n,(t-i+n)%n)>m);
- T.haz=[];const kind=HAZ[T.def.look],len=T.def.gen?3:2;for(const bend of[.014,.022,.03])for(let i=52;i<n-26&&T.haz.length<len;i+=3)if(far(i,Math.max(60,n*.22))&&free(i,-7,6,bend,1)){taken.push(i);T.haz.push({k:i,kind:kind[0],ph:(i*.37)%6,d:0,r:1.75,on:0,side:1,hitT:0,t:0})}
+ // never just after a bridge overhead, where you could not see it coming
+ const under=i=>{for(let k=-20;k<=1;k+=3){const a=(i+k+n)%n;for(let j=0;j<n;j+=2)if(T.H[j]>T.H[a]+3.5&&(T.P[j].x-T.P[a].x)**2+(T.P[j].z-T.P[a].z)**2<130)return true}return false};
+ T.haz=[];const kind=HAZ[T.def.look],len=T.def.gen?3:2;for(const bend of[.014,.022,.03])for(let i=52;i<n-26&&T.haz.length<len;i+=3)if(far(i,Math.max(60,n*.22))&&free(i,-7,6,bend,1)&&!under(i)){taken.push(i);T.haz.push({k:i,kind:kind[0],ph:(i*.37)%6,d:0,r:1.75,on:0,side:1,hitT:0,t:0})}
  T.strips=[];for(const bend of[.016,.026])for(let i=22;i<n-14&&T.strips.length<3;i+=2)if(far(i,34)&&free(i,-3,9,bend)){taken.push(i);T.strips.push({k:i,off:T.strips.length&1?3.2:-3.2})}
  // pictures
  // boost pads: a dark plate with arrows of light running forward, bright rails, and a glow on the road around it
@@ -22,8 +24,8 @@ function hazMesh(h){const g=new THREE.Group(),L=T.def.look,c=HAZ[L][2],p=roadAt(
    else if(L==='haunt'){const q=new THREE.SphereGeometry(r,18,12),v=q.attributes.position;for(let i=0;i<v.count;i++){const a=Math.atan2(v.getZ(i),v.getX(i)),f=1+.09*Math.abs(Math.sin(a*4));v.setXYZ(i,v.getX(i)*f,v.getY(i)*.9,v.getZ(i)*f)}q.computeVertexNormals();m=mesh(q,lam(c,{emissive:0x5a2000}),0,0,0);m.add(mesh(new THREE.CylinderGeometry(.18,.3,.8,6),lam(0x5a7a3a),0,r*.98,0))}
    else m=mesh(new THREE.IcosahedronGeometry(r,1),lam(c,{flatShading:true}),0,0,0);
    m.position.y=h.r;g.add(m);h.ball=m;return g}
- h.jets=[-1,1].map(s=>{const j=new THREE.Group();if(L==='neon'){for(const y of[.7,1.5,2.3])j.add(mesh(new THREE.BoxGeometry(6.6,.2,.2),new THREE.MeshBasicMaterial({color:c}),-s*3.5,y,0,false))}j.visible=false;g.add(j);return j});
- for(const x of L==='neon'?[-ROAD-.1,0,ROAD+.1]:[])g.add(mesh(new THREE.CylinderGeometry(x?.3:.22,.35,x?3.4:.5,8),lam(0x3b3f5e),x,x?1.7:.2,0));
+ h.jets=[-1,1].map(s=>{const j=new THREE.Group();if(L==='neon'){for(const y of[.55,1.35,2.15,2.95])j.add(mesh(new THREE.BoxGeometry(6.7,.26,.26),new THREE.MeshBasicMaterial({color:0xffd0e4}),-s*3.55,y,0,false),mesh(new THREE.BoxGeometry(6.7,.62,.62),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending}),-s*3.55,y,0,false));j.add(mesh(new THREE.PlaneGeometry(6.7,3.3),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.3,depthWrite:false,side:2}),-s*3.55,1.7,0,false))}j.visible=false;g.add(j);return j});
+ for(const x of L==='neon'?[-ROAD-.1,0,ROAD+.1]:[])g.add(mesh(new THREE.BoxGeometry(.7,3.7,.9),lam(0x3b3f5e),x,1.85,0),mesh(new THREE.BoxGeometry(.8,.35,1),new THREE.MeshBasicMaterial({color:0xffc93c}),x,3.85,0),mesh(new THREE.BoxGeometry(1.1,.4,1.5),lam(0x23264a),x,.2,0));
  if(L!=='neon')for(const s of[-1,1])for(let i=0;i<3;i++){const x=-s*(1.5+i*2.1),v=new THREE.Group();v.position.set(x,.05,0);v.add(mesh(new THREE.CylinderGeometry(.82,.95,.16,8),lam(L==='lava'?0x3a2c2c:0x7c878b),0,.04,0),mesh(new THREE.CylinderGeometry(.62,.62,.18,8),new THREE.MeshBasicMaterial({color:L==='lava'?0xff5a14:0x10181c}),0,.05,0,false));for(let k=-1;k<=1;k++)v.add(mesh(new THREE.BoxGeometry(1.3,.08,.13),lam(L==='lava'?0x2a2022:0x5d686c),0,.17,k*.32,false));g.add(v)}return g}
 // Where it is now, which follows the race clock so it is the same for everyone
 function hazAt(h,t){if(h.kind==='roll'){h.d=Math.sin(t*1.15+h.ph)*4.9;return}const c=JET.warn+JET.on,f=(t+h.ph)%(c*2);h.side=f<c?-1:1;const q=f%c;h.on=q>JET.warn?1:0;h.t=q}
@@ -44,6 +46,15 @@ function vent(h){const fire=T.def.look==='lava',life=fire?.62:.95,top=fire?6.5:8
   if(!fire&&T.def.look==='palm'){const D=1.25,drop=(side,b,age)=>{if(age<0||age>D)return;const n=i*71+Math.round(b*131)+(side>0?900:0),p=h.vents&&h.vents[side*(i+1)];if(!p)return;const an=hash(n)*6.28,v=1+hash(n+2)*3.4;cloud(p.x+Math.cos(an)*v*age,p.y+.3+(12.5+hash(n+5)*4)*age-13.500*age*age,p.z+Math.sin(an)*v*age,.24+.2*hash(n+7),.86,.96,1,.95,n,.6)};for(let b=0;b<JET.on;b+=.07)h.on?drop(h.side,b,h.t-JET.warn-b):drop(-h.side,b,h.t+JET.on-b)}}}
 function padDraw(){const t=performance.now()/1000;T.chev.offset.y=-(t*1.7)%1;for(const s of T.strips){if(s.rails)s.rails.forEach((m,i)=>{const k=((t*7-(i%5))%5+5)%5<1.2;m.material.color.setHex(k?0xffffff:0xff9a14)});
   for(let i=0;i<9;i++){const a=(t*.75+hash(i+s.k))%1,p=s.pts&&s.pts[i]||((s.pts=s.pts||[])[i]=roadAt(s.k+hash(i*3+s.k)*5,s.off+(hash(i*7+s.k)-.5)*4));cloud(p.x,p.y+.2+a*2.3,p.z,.34*(1-a*.5),1,.8,.25,.9*(1-a),i,1)}}}
+// Which half is shut: the same signs as over a motorway lane. A pink cross and a pink lane on the shut half, a yellow arrow over the open one.
+function laneSigns(h){let far=(h.k-me.k+T.n)%T.n;if(far>T.n-4)far=0;if(mode==='race'&&far>70)return;
+ const face=Math.atan2(cam.position.x-ct.x,cam.position.z-ct.z),tip=-.9,on=h.on,blink=on||Math.sin(h.t*22)>-.2,N=11;
+ if(!h.rows){h.rows={};for(const s of[-1,1])h.rows[s]=Array.from({length:N+2},(_,i)=>[roadAt(h.k-N+i+.5,s*.3),roadAt(h.k-N+i+.5,s*(ROAD-.2)),roadAt(h.k-N+i+.5,s*2.7),roadAt(h.k-N+i+.5,s*4.5)])}
+ const L=h.rows[h.side];for(let i=0;i<N+1;i++){const near=(i+1)/(N+1);quad(L[i][0],L[i][1],L[i+1][0],L[i+1][1],0xff3f8a,(i&1?.62:.26)*near*(on?1:blink?.85:.35),.08)}
+ {const O=h.rows[-h.side];for(let i=0;i<N+1;i+=2)quad(O[i][2],O[i][3],O[i+1][2],O[i+1][3],0xffc93c,.75*(i+2)/(N+2),.08)}
+ for(const s of[-1,1]){const p=h.sg&&h.sg[s]||((h.sg=h.sg||{})[s]=roadAt(h.k,s*3.6)),x=p.x,y=p.y+4.4,z=p.z,shut=s===h.side,b=(u,v,rz,w,l,c)=>pl.bar.put(x+Math.cos(face)*u-Math.sin(face)*v*.78,y+v*.62,z-Math.sin(face)*u-Math.cos(face)*v*.78,tip,face,rz,w,l,1,c);
+  b(0,0,0,4.1,4.1,shut?0xffffff:0x10303a);b(0,0,0,3.6,3.6,shut?(blink?0xd81b60:0x7a1238):0x17211f);
+  if(shut){b(0,0,.785,.62,3.4,0xffffff);b(0,0,-.785,.62,3.4,0xffffff)}else{b(0,.35,0,.62,2.1,0xffc93c);b(-.52,-.62,.785,.62,1.75,0xffc93c);b(.52,-.62,-.785,.62,1.75,0xffc93c)}}}
 function hazDraw(f){if(!T||!T.haz)return;padDraw();const t=mode==='race'?time-(1-f)*DT:performance.now()/1000;for(const h of T.haz){if(!h.m)continue;hazAt(h,t);
   if(h.ball){h.ball.position.x=-h.d;h.ball.rotation.z=h.d/h.r;const p=h.pz||(h.pz={x:0,y:0,z:0});pl.disc.put(h.m.position.x-T.D[h.k][1]*h.d,h.m.position.y+.12,h.m.position.z+T.D[h.k][0]*h.d,0,0,0,h.len?1.4:1.6,1,h.len?2.4:1.6,0)}
-  else{h.jets.forEach((j,i)=>{j.visible=!!h.on&&h.side===(i?1:-1)});if(T.def.look!=='neon')vent(h);if(!h.on){for(let i=0;i<3;i++){const key=h.side*(i+1),q=(h.z=h.z||{})[key]=h.z[key]||(()=>{const p=roadAt(h.k,h.side*(1.5+i*2.1));return{x:p.x,y:p.y,z:p.z}})();patch(patchShape(q,1.15),0,Math.min(1,h.t/JET.warn),0xff3a22,.65,.1);patch(q.rim,.86,1,0xffe04a,.9,.12)}}}}}
+  else{h.jets.forEach((j,i)=>{j.visible=!!h.on&&h.side===(i?1:-1)});if(T.def.look!=='neon')vent(h);if(mode==='race'||mode==='count')laneSigns(h);if(!h.on){for(let i=0;i<3;i++){const key=h.side*(i+1),q=(h.z=h.z||{})[key]=h.z[key]||(()=>{const p=roadAt(h.k,h.side*(1.5+i*2.1));return{x:p.x,y:p.y,z:p.z}})();patch(patchShape(q,1.15),0,Math.min(1,h.t/JET.warn),0xff3a22,.65,.1);patch(q.rim,.86,1,0xffe04a,.9,.12)}}}}}

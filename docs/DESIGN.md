@@ -110,3 +110,5 @@ Balance changes come from play data or from a player saying what they felt, neve
 | 2026-12-27 | The choice after an event is called Salvage | "Prize" sounded like a fairground. You pull parts from wrecks, and the money is already scrap |
 | 2026-12-27 | Cars have real paint, panel gaps, plates and lights, and finishes that open with car level | Henry asked for a more realistic feel. The shapes stay chunky, so they still read from above |
 | 2026-12-27 | You can love a track or say it is not for you | Loved tracks turn up more, and a loved uncharted track is kept for good |
+| 2026-12-27 | Knockout has a large clock, a pink cross over the car that would go next, and lasts up to two minutes | Henry could not tell when someone would go. Play data: he was out after 21 seconds. The first wait is now 26 seconds, not 11 |
+| 2026-12-27 | Shut lanes are marked like a motorway: pink cross and pink stripes, with a yellow arrow and yellow dashes on the open side | Laser gates were hard to read. The sides also swap more slowly, every 3.4 seconds instead of 2 |
