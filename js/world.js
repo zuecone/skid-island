@@ -1,5 +1,7 @@
 'use strict';
 // ───────────── Turning a track into an island ─────────────
+// Fog as the theme has it. The fog twist closes in for one event only, so this puts it back before a menu.
+const clearAir=()=>{scene.fog=new THREE.Fog(W.sky,W.fog||190,W.fog?W.fog*2.4:520)};
 let world=null,T=null,solids=[];
 function makeTrack(def){
  const q=def.p,cv=new THREE.CatmullRomCurve3(q.map(p=>new THREE.Vector3(p[0],p[2],p[1])),true,'centripetal');cv.arcLengthDivisions=1200;
@@ -7,9 +9,9 @@ function makeTrack(def){
  for(let i=0;i<n;i++){const t=cv.getUtoTmapping(i/n),v=cv.getPoint(t);H.push(v.y);P.push(new THREE.Vector3(v.x,0,v.z));ty.push(q[Math.min(q.length-1,Math.floor(t*q.length))][3]||'')}
  const D=P.map((_,i)=>{const a=P[(i-1+n)%n],b=P[(i+1)%n],l=Math.hypot(b.x-a.x,b.z-a.z);return[(b.x-a.x)/l,(b.z-a.z)/l]});
  const K=P.map((_,i)=>{const a=P[(i-3+n)%n],b=P[i],c=P[(i+3)%n];return wrap(Math.atan2(c.x-b.x,c.z-b.z)-Math.atan2(b.x-a.x,b.z-a.z))/6});
- const gap=ty.indexOf('g');if(gap>=0)for(let j=1;j<=6;j++)H[(gap-j+n)%n]+=2*((7-j)/6)**2; // the kick at the lip
+ const gaps=[];for(let i=0;i<n;i++)if(ty[i]==='g'&&ty[(i-1+n)%n]!=='g'){let l=i;while(ty[l%n]==='g')l++;gaps.push({g:i,l:l%n});for(let j=1;j<=6;j++)H[(i-j+n)%n]+=2*((7-j)/6)**2}const gap=gaps.length?gaps[0].g:-1; // the kick at the lip
  let ex=0;for(const p of P)ex=Math.max(ex,Math.abs(p.x),Math.abs(p.z));
- let land=gap;while(gap>=0&&ty[land%n]==='g')land++;return{P,K,H,D,ty,n,gap,land:land%n,ms:98/ex,name:def.name,def}}
+ return{P,K,H,D,ty,n,gap,gaps,land:gaps.length?gaps[0].l:-1,ms:98/ex,name:def.name,def}}
 function canvasTex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
 const GS=2.5,GN=164,G0=-GS*GN/2;let hgt=null;
 function terrainY(x,z){const u=clamp((x-G0)/GS,0,GN-.001),v=clamp((z-G0)/GS,0,GN-.001),i=u|0,j=v|0,f=u-i,g=v-j,w=GN+1;
@@ -46,7 +48,7 @@ const setW=(wi,look)=>{const L=LOOKS[look];W={...WX[wi],...(L.base||{}),...((L.w
 function buildWorld(def,wi,mirror){
  if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}
  world=new THREE.Group();scene.add(world);if(mirror)def={...def,p:def.p.map(p=>[-p[0],p[1],p[2],p[3]])};seed=def.seed||77;setW(wi,def.look);T=makeTrack(def);solids=[];const look=def.look,L=LOOKS[look],rail=def.rail,n=T.n,night=W.dark,snow=wi===2;
- scene.background=new THREE.Color(W.sky);scene.fog=new THREE.Fog(W.sky,W.fog||190,W.fog?W.fog*2.4:520);
+ scene.background=new THREE.Color(W.sky);clearAir();
  hemi.intensity=W.amb;sun.intensity=W.sun;sun.color.set(W.sunC);hemi.color.set(night?0x9db8ff:0xffffff);
  const at=(i,o)=>[T.P[i].x-T.D[i][1]*o,T.P[i].z+T.D[i][0]*o],put=(o,i,off,y)=>{const[x,z]=at(i,off);o.position.set(x,T.H[i]+(y||0),z);o.rotation.y=Math.atan2(T.D[i][0],T.D[i][1]);world.add(o);return o};
  // ── ground: natural shape, bent to meet every stretch of road that sits on it
@@ -102,13 +104,13 @@ function buildWorld(def,wi,mirror){
  const tyres=[],tw=[0x23262a,0x2b2f34,0x1c1f22];for(let i=0;i<n;i++)if(isD(i))for(const s of[-1,1]){const[x,z]=at(i,s*(ROAD+.7));for(const h of[.32,.92])tyres.push({x:x+rnd()*.2,y:T.H[i]+h,z:z+rnd()*.2,c:tw[rnd()*3|0],r:rnd()*3})}
  {const g=new THREE.TorusGeometry(.72,.33,6,11);g.rotateX(Math.PI/2);inst(g,lam(0xffffff),tyres,true)}
  // ── the jump: striped lip, arrows, and rubble under it
- if(T.gap>=0){const g=T.gap,lip=(i,c2)=>add(ribbon(-ROAD+.1,Hy(.06),ROAD-.1,Hy(.06),q=>q===X(i)&&c2,true),vm());for(const[a,c2]of[[1,0xf59a23],[2,0x23262b],[3,0xf59a23],[4,0x23262b]])lip(g-a,c2);const e=T.land;lip(e,0xf59a23);
+ for(const J of T.gaps){const g=J.g,lip=(i,c2)=>add(ribbon(-ROAD+.1,Hy(.06),ROAD-.1,Hy(.06),q=>q===X(i)&&c2,true),vm());for(const[a,c2]of[[1,0xf59a23],[2,0x23262b],[3,0xf59a23],[4,0x23262b]])lip(g-a,c2);const e=J.l;lip(e,0xf59a23);
   const arrow=canvasTex(64,128,x=>{x.fillStyle='#fffffff0';x.beginPath();x.moveTo(32,6);x.lineTo(60,52);x.lineTo(42,52);x.lineTo(42,122);x.lineTo(22,122);x.lineTo(22,52);x.lineTo(4,52);x.fill()});T.arrow=arrow;
-  for(const i of[g-12,g-19,g-26,Math.round(n*.12),Math.round(n*.93)])paint(arrow,X(i),0,3.2,6.4);
+  for(const i of[g-12,g-19,g-26,...(J===T.gaps[0]?[Math.round(n*.12),Math.round(n*.93)]:[])])paint(arrow,X(i),0,3.2,6.4);
   for(const k of[X(g-1),X(e)])for(const s of[-1,1]){for(let q=0;q<3;q++){const b=mesh(new THREE.BoxGeometry(1.6,1.1,1.1),lam(0x63686e),0,0,0);put(b,k,s*(ROAD+1.7+q*.5),-.6-q*.9);b.rotation.set(rnd(),rnd()*3,rnd()*.5)}}}
  function paint(tex,i,o,wd,ln){if(T.ty[i]==='g')return;const q=new THREE.PlaneGeometry(wd,ln,1,6),p=q.attributes.position;for(let j=0;j<p.count;j++){const f=p.getY(j)/2,r=Math.round(f),k=X(i+r),e=(f-r)*2,a=o-p.getX(j)*-1,[x,z]=at(k,a);p.setXYZ(j,x+T.D[k][0]*e,lerp(T.H[k],T.H[X(k+(e<0?-1:1))],Math.abs(e)/2)+.06,z+T.D[k][1]*e)}q.computeVertexNormals();
   const m=new THREE.Mesh(q,lam(0xffffff,{map:tex,transparent:true,depthWrite:false,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.receiveShadow=true;world.add(m)}
- if(ART.decal){const t=artTex('decal');for(let i=14;i<n-8;i+=Math.floor(n/13))paint(t,i,((i*7)%5-2)*1.2,6.2,6.2)}
+ T.paint=paint;if(ART.decal){const t=artTex('decal');for(let i=14;i<n-8;i+=Math.floor(n/13))paint(t,i,((i*7)%5-2)*1.2,6.2,6.2)}
  // start line and gantry
  const chk=canvasTex(128,32,x=>{for(let i=0;i<16;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)&1?'#16181b':'#f4f2ec';x.fillRect(i*8,j*8,8,8)}});
  {const sl=new THREE.Group(),lp=mesh(new THREE.PlaneGeometry(ROAD*2-.2,3.6),lam(0xffffff,{map:chk}),0,.1,0,false);lp.rotation.x=-Math.PI/2;lp.receiveShadow=true;sl.add(lp);for(const s of[-1,1])sl.add(mesh(new THREE.BoxGeometry(.6,8,.6),lam(0xc3c7ca),s*(ROAD+1.3),3.5,0));
@@ -159,5 +161,5 @@ function buildWorld(def,wi,mirror){
  if(night){const lamps=[],poles=[];for(let i=6;i<n;i+=17){if(!solid(i))continue;const s=(i>>4)&1?1:-1,[x,z]=at(i,s*(ROAD+1.1));poles.push({x,y:T.H[i]+2.7,z});lamps.push({x,y:T.H[i]+5.4,z})}
   inst(new THREE.CylinderGeometry(.1,.15,5.4,5),lam(0x8d98a3),poles);inst(new THREE.SphereGeometry(.5,8,6),new THREE.MeshBasicMaterial({color:0xffe6a0}),lamps);const gl=canvasTex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#ffdf90aa');g.addColorStop(1,'#ffdf9000');x.fillStyle=g;x.fillRect(0,0,64,64)}),pg=new THREE.PlaneGeometry(19,19);pg.rotateX(-Math.PI/2);
   inst(pg,new THREE.MeshBasicMaterial({map:gl,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-40}),lamps.map(l=>({x:l.x,y:l.y-5.2,z:l.z})))}
- placeKicks();drawMapBase();skidReset();
+ placeKicks();placeRoadThings();drawMapBase();skidReset();
 }

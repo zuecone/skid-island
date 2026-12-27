@@ -17,7 +17,7 @@ A bright, toy-like drift racer where every run turns your car into something rid
 ## How it plays
 
 - **Buttons:** steer, drive, brake, drift, special. No sixth action. New moves reuse these in a new situation, as tricks in the air do.
-- **Length:** an event lasts 45 to 90 seconds, a run 15 to 20 minutes.
+- **Length:** races last about two minutes, 3 to 5 laps depending on the track. Other events last 45 to 90 seconds. A run takes 20 to 25 minutes.
 - **Weapons** come in two kinds: strong ones that fire ahead, and all-round ones that cover your back. A good build has both.
 - **Every hit is felt:** the gun kicks, the enemy is knocked, a number shows, and a wreck throws pieces. Bigger guns do all of this more.
 - **Three things grow over time:** health, armour and weapons. Armour takes hits first and is refitted before every event.
@@ -26,6 +26,9 @@ A bright, toy-like drift racer where every run turns your car into something rid
 - **Risk and reward:** the greedy line pays more and costs more. Tricks, ramps, danger cards and glass cannon all work this way.
 - **Every hit can be avoided** by driving well. No unavoidable damage and no hits from off screen without a warning.
 - **Progress** unlocks variety first and power second. A weapon upgrade adds 8% damage, 32% at most. A new player with skill can win a run without the workshop.
+- **Every reward has a picture:** weapons, parts, cars, tracks and levels. Icons are one square badge in the colour of their rarity.
+- **Every event ends with bars filling up:** driver level, car level and the goals that moved.
+- **Tracks need a surprise:** at least one jump, a boost strip and that place's own moving danger. Half the road is always open.
 - **A new theme** needs its own look, its own hazard and its own enemy before it counts as finished.
 
 ### Difficulty
@@ -102,3 +105,6 @@ Balance changes come from play data or from a player saying what they felt, neve
 | 2026-12-27 | Bosses have twice the health and raise a shield twice, which only charged shots, boosts and specials break | Play data: Henry beat The Night Freight in 16 seconds with no drift and no boost, by following and shooting. That broke pillar 1. Target: 40 to 60 seconds |
 | 2026-12-27 | Weapons go live a few seconds after the start, or at your first drift boost | Henry felt shooting began too early on the grid. The start is now a race to drift first |
 | 2026-12-27 | Anything lying on the road follows its slope and stops at its edge | Oil was cut off on hills and hung over the side |
+| 2026-12-27 | Races went from 2 laps to 3 to 5, about two minutes | Henry found races over too soon. This breaks the old limit of 90 seconds and makes a run about 5 minutes longer. Watch in the play data whether people quit in the last laps |
+| 2026-12-27 | Rivals have three times the health, and all rivals are faster | Play data: 5 wrecks in a 50 second race on Normal, first place each time, 17 health lost |
+| 2026-12-27 | The choice after an event is called Salvage | "Prize" sounded like a fairground. You pull parts from wrecks, and the money is already scrap |

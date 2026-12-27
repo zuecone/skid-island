@@ -102,7 +102,7 @@ const PERKS=[
 const HEAT=['Normal','Enemies have 15% more health','Rivals are faster','Enemies hit 15% harder','Pit stops cost 25% more','Enemies have 30% more health','One less part to choose from','Bosses attack more often','Start with 20 less health','Enemies hit 30% harder','Everything at once: good luck'];
 
 // How each track is unlocked: [stat, amount, words]
-const TRACK_LOCK={palm:null,birch:null,cork:['races',4,'Finish 4 events'],neon:['bosses',1,'Beat your first boss'],pumpkin:['swarms',2,'Survive 2 swarms'],toy:['wins',6,'Win 6 events'],cinder:['bosses',4,'Beat 4 bosses'],moon:['runsWon',1,'Win a whole run'],gen:['level',4,'Reach driver level 4']};
+const TRACK_LOCK={palm:null,birch:null,cork:['races',4,'Finish 4 events'],neon:['bosses',1,'Beat your first boss'],pumpkin:['swarms',2,'Survive 2 swarms'],toy:['wins',6,'Win 6 events'],cinder:['bosses',4,'Beat 4 bosses'],moon:['runsWon',1,'Win a whole run'],hop:['tricks',5,'Land 5 tricks'],knot:['bosses',2,'Beat 2 bosses'],goat:['races',15,'Finish 15 events'],marble:['wins',12,'Win 12 events'],gen:['level',4,'Reach driver level 4']};
 
 // Challenges: [id, name, words, stat, goal, bolts]
 const CHALLENGES=[
@@ -112,7 +112,7 @@ const CHALLENGES=[
  ['c13','Ghost driver','Win 10 events without taking damage','flawless',10,150],['c14','Made it','Win a run','runsWon',1,100],['c15','Again!','Win 5 runs','runsWon',5,200],['c16','Bumper cars','Wreck 50 enemies by ramming','ramKills',50,50],
  ['c17','Magpie','Collect 2,000 scrap','scrap',2000,60],['c18','Mad scientist','Supercharge a weapon','evos',1,60],['c19','Great escape','Win 5 getaways','getaways',5,60],['c20','Beekeeper','Survive 8 swarms','swarms',8,70],
  ['c21','Show off','Score 3 stars in 3 drift shows','drift3',3,60],['c22','Daredevil','Win 10 danger events','danger',10,90],['c23','Collector','Own 6 cars','carsOwned',6,100],['c24','Turn up the heat','Win a run on heat 5','heatWon',5,250],
- ['c25','Star student','Earn 12 track stars','stars',12,80],['c26','Star pupil','Earn all 24 track stars','stars',24,300],['c27','Explorer','Race 15 uncharted tracks','uncharted',15,90],['c29','Stunt driver','Land 25 tricks','tricks',25,60],['c30','Showtime','Land 200 tricks','tricks',200,150],['c28','Daily driver','Finish 5 daily runs','dailies',5,100]];
+ ['c25','Star student','Earn 12 track stars','stars',12,80],['c26','Star pupil','Earn 24 track stars','stars',24,300],['c27','Explorer','Race 15 uncharted tracks','uncharted',15,90],['c29','Stunt driver','Land 25 tricks','tricks',25,60],['c30','Showtime','Land 200 tricks','tricks',200,150],['c28','Daily driver','Finish 5 daily runs','dailies',5,100]];
 
 // What each driver level gives, besides the weapons and parts listed above
 const levelNeed=l=>60+l*35;
@@ -121,6 +121,6 @@ const TWISTS={
  floaty:['Low gravity','Jumps go on and on.'],fragile:['Glass road','Everyone takes double damage.'],payday:['Payday','Twice the scrap.'],turbo:['Turbo day','Boosts last twice as long.'],crowd:['Crowded','More of everything that wants to stop you.']};
 
 // How hard the game is. need: the place you must finish in to pass a race.
-const DIFF=[{name:'Relaxed',text:'Finish in the top 5. The car gets a little repair after every event. Fewer bolts.',hp:1,dmg:1,skill:0,need:5,heal:8,bolts:.75,more:1},
- {name:'Normal',text:'Finish in the top 3. Enemies hit harder and nothing repairs itself.',hp:1.15,dmg:1.3,skill:.06,need:3,heal:0,bolts:1,more:1.2},
- {name:'Brutal',text:'Finish in the top 2. For people who like losing. More bolts.',hp:1.35,dmg:1.65,skill:.11,need:2,heal:0,bolts:1.5,more:1.4}];
+const DIFF=[{name:'Relaxed',text:'Finish in the top 4. The car gets a little repair after every event. Fewer bolts.',hp:1,dmg:1.1,skill:.06,need:4,heal:8,bolts:.75,more:1},
+ {name:'Normal',text:'Finish in the top 3. Enemies hit harder and nothing repairs itself.',hp:1.15,dmg:1.3,skill:.13,need:3,heal:0,bolts:1,more:1.2},
+ {name:'Brutal',text:'Finish in the top 2. For people who like losing. More bolts.',hp:1.35,dmg:1.65,skill:.18,need:2,heal:0,bolts:1.5,more:1.4}];

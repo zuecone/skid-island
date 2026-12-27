@@ -16,7 +16,7 @@ const DT=1/60;
 function tick(dt){
  if(mode==='brief')return;
  if(mode==='count'){const o=Math.ceil(count);count-=dt;const n=Math.ceil(count);if(n!==o&&n>0&&n<4){flash(n,1.1);beep(330,.18)}if(count<=0){mode='race';flash('Go',.9);beep(660,.5);if(P.S.nitroStart)me.boost=1.6;if(E.def.begin)E.def.begin()}else{for(const c of cars){c.px=c.x;c.pz=c.z;c.pa=c.a;c.py=c.y}return}}
- time+=dt;for(const c of cars){if(c.dead){if(c.deadT>0&&(c.deadT-=dt)<=0&&mode==='race'){c.dead=false;c.hp=c.maxhp;c.m.visible=true;if(c.role==='cop'){const p=roadAt(absS(me)-16);c.k=p.k;c.lap=Math.floor((absS(me)-16)/T.n)}respawn(c)}continue}
+ time+=dt;hazStep(dt);for(const c of cars){if(c.dead){if(c.deadT>0&&(c.deadT-=dt)<=0&&mode==='race'){c.dead=false;c.hp=c.maxhp;c.m.visible=true;if(c.role==='cop'){const p=roadAt(absS(me)-16);c.k=p.k;c.lap=Math.floor((absS(me)-16)/T.n)}respawn(c)}continue}
   if(c.human&&mode==='race')input(c);else drive(c,dt);step(c,dt);marks(c);smoke(c)}
  collide();
  if(mode==='race'||mode==='done')fight(dt);

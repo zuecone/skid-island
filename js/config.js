@@ -37,4 +37,6 @@ const AIM={cone:.6,wide:1.15,range:46,lock:.75,driftLock:2,grace:.35,keep:.5,dmg
 const ARM={brawl:6,hunt:3,getaway:3,swarm:1.2,boss:3};
 // Bosses raise a shield at these parts of their health. Only charged shots, boosts and specials do full damage to it.
 const SHIELD={at:[.67,.34],size:.13,cold:.12,max:15,surge:15};
-const BUILD=10; // raise this with every balance change, so play data can be compared
+// Laps: about this many seconds of racing, so short tracks get more laps. [seconds, fewest, most]
+const LAPS={sprint:[112,3,5],brawl:[112,3,5],getaway:[80,2,4],trial:[95,3,4]};
+const BUILD=11; // raise this with every balance change, so play data can be compared

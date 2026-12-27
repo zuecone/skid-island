@@ -17,6 +17,9 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before changing how the game looks or play
 | `js/combat.js` | Weapons, enemies, bosses and how fights are drawn |
 | `js/drive.js` | Driving, rivals, walls and collisions |
 | `js/weapons.js` | Aiming, impact, gun models and the Armoury |
+| `js/hazards.js` | Boost strips and the moving danger of each theme |
+| `js/icons.js` | Every icon, and the view of what is on your car |
+| `js/rewards.js` | Pictures of rewards, and the progress bars |
 | `js/stats.js` | Records every event, run and choice, and the Stats screen |
 | `js/nav.js` | Moving around menus with a keyboard or gamepad |
 | `js/jumps.js` | Ramps, tricks and landings |

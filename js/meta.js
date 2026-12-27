@@ -19,10 +19,10 @@ const carLevel=id=>{const x=meta.carXp[id]||0;return Math.min(5,Math.floor(Math.
 const levelGifts=l=>[...Object.values(WEAPONS).filter(w=>w.lv===l&&!w.legend).map(w=>w.name),...PARTS.filter(p=>p.lv===l).map(p=>p.name)];
 // Call around anything that can unlock things; it collects the good news
 function progress(fn){const was=TRACKS.map(t=>trackOpen(t.id)).concat(trackOpen('gen')),cars=CARS.map(ownsCar);fn();
- let need;while(meta.xp>=(need=levelNeed(meta.level))&&meta.level<30){meta.xp-=need;meta.level++;meta.bolts+=10;const g=levelGifts(meta.level);meta.news.push(['Driver level '+meta.level,g.length?'New in the parts pool: '+g.join(', '):'10 bolts'])}
- for(const c of CHALLENGES)if(!meta.done[c[0]]&&stat(c[3])>=c[4]){meta.done[c[0]]=1;meta.bolts+=c[5];meta.news.push(['Challenge: '+c[1],c[2]+'. '+c[5]+' bolts'])}
- TRACKS.forEach((t,i)=>{if(!was[i]&&trackOpen(t.id))meta.news.push(['New track: '+t.name,LOOKS[t.look].name])});if(!was[TRACKS.length]&&trackOpen('gen'))meta.news.push(['Uncharted tracks','New tracks nobody has driven before now turn up in runs']);
- CARS.forEach((c,i)=>{if(!cars[i]&&ownsCar(c))meta.news.push(['New car: '+c.name,c.text])});keep()}
+ let need;while(meta.xp>=(need=levelNeed(meta.level))&&meta.level<30){meta.xp-=need;meta.level++;meta.bolts+=10;const g=levelGifts(meta.level);meta.news.push(['Driver level '+meta.level,g.length?'Now turning up in runs: '+g.join(', ')+'. And 10 bolts':'10 bolts',giftPics(meta.level)])}
+ for(const c of CHALLENGES)if(!meta.done[c[0]]&&stat(c[3])>=c[4]){meta.done[c[0]]=1;meta.bolts+=c[5];meta.news.push(['Challenge: '+c[1],c[2]+'. '+c[5]+' bolts',['glyph:medal','glyph:bolts']])}
+ TRACKS.forEach((t,i)=>{if(!was[i]&&trackOpen(t.id))meta.news.push(['New track: '+t.name,LOOKS[t.look].name,['track:'+t.id]])});if(!was[TRACKS.length]&&trackOpen('gen'))meta.news.push(['Uncharted tracks','New tracks nobody has driven before now turn up in runs',['glyph:road']]);
+ CARS.forEach((c,i)=>{if(!cars[i]&&ownsCar(c))meta.news.push(['New car: '+c.name,c.text,['car:'+c.id]])});keep()}
 
 // ───────────── Stat sheet: car + permanent upgrades + parts ─────────────
 function makeStats(carId,parts,opt={}){

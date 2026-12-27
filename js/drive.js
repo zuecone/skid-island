@@ -23,7 +23,7 @@ function locate(c){let b=1e9,k=c.k;for(let j=-6;j<=8;j++){const i=(c.k+j+T.n)%T.
  const old=c.k;c.k=k;if(old>T.n*.75&&k<T.n*.25)crossed(c);else if(old<T.n*.25&&k>T.n*.75)c.lap--;
  const dx=c.x-T.P[k].x,dz=c.z-T.P[k].z,al=dx*T.D[k][0]+dz*T.D[k][1];c.d=-dx*T.D[k][1]+dz*T.D[k][0];
  let s=k+clamp(al/2,-.5,.5);c.s=s<0?0:Math.min(s,T.n-.001)}
-function respawn(c){c.tr=null;c.air=false;c.airT=0;let k=c.k;if(T.ty[k]==='g')k=(T.land+3)%T.n;c.k=k;c.x=T.P[k].x;c.z=T.P[k].z;c.a=c.pa=Math.atan2(T.D[k][0],T.D[k][1]);c.vx=T.D[k][0]*9;c.vz=T.D[k][1]*9;c.w=0;c.vy=0;c.y=T.H[k]+1.5;c.px=c.x;c.pz=c.z;c.py=c.y;c.stuck=0;c.spinT=0;c.blink=1.5;c.boost=c.charge=0;locate(c)}
+function respawn(c){c.tr=null;c.air=false;c.airT=0;let k=c.k;if(T.ty[k]==='g'){while(T.ty[k]==='g')k=(k+1)%T.n;k=(k+3)%T.n}c.k=k;c.x=T.P[k].x;c.z=T.P[k].z;c.a=c.pa=Math.atan2(T.D[k][0],T.D[k][1]);c.vx=T.D[k][0]*9;c.vz=T.D[k][1]*9;c.w=0;c.vy=0;c.y=T.H[k]+1.5;c.px=c.x;c.pz=c.z;c.py=c.y;c.stuck=0;c.spinT=0;c.blink=1.5;c.boost=c.charge=0;locate(c)}
 function crossed(c){c.lap++;if(sim||mode==='menu'||c.done)return;const t=time-c.t0;if(c.lap>0&&c.t0){if(!c.best||t<c.best)c.best=t}else if(c.lap>0&&!c.best)c.best=t;c.t0=time;if(E)E.onLap(c)}
 function drive(c,dt){ // steering for everyone but you: aim down the road, slow for bends
  const sp=Math.hypot(c.vx,c.vz),L=4+sp*.13|0,i=(c.k+L)%T.n;let ln=c.lane,pace=c.skill;
@@ -32,11 +32,12 @@ function drive(c,dt){ // steering for everyone but you: aim down the road, slow 
   else if(c.role==='cop'){pace=gap<-3?1.13:gap>5?.62:1.03;if(Math.abs(gap)<16)ln=clamp(me.d,-5.5,5.5)}
   else if(c.role==='flee')pace*=gap<6?1.06:gap>34?.7:.93;
   else if(c.role==='traffic')pace=.4}
+ if(T.haz&&!sim)for(const h of T.haz){const to=(h.k-c.k+T.n)%T.n;if(to<15)ln=h.kind==='roll'?(h.d>0?-4.4:4.4):-h.side*3.6}
  const o=clamp(ln-T.K[i]*(c.role==='cop'?10:40),-4.8,4.8);
  const tx=T.P[i].x-T.D[i][1]*o-c.x,tz=T.P[i].z+T.D[i][0]*o-c.z,e=wrap(Math.atan2(tx,tz)-(sp>5?.35*wrap(Math.atan2(c.vx,c.vz)-c.a)+c.a:c.a));
  c.steer=clamp(-e*2.6,-1,1);let v=99;const g=.55+.45*W.grip,sk=Math.max(c.skill,.8);for(let j=0;j<26;j+=2){const k=Math.abs(T.K[(c.k+j)%T.n]);v=Math.min(v,Math.sqrt((1.62*g*sk/Math.max(k,.004))**2+2*20*g*j*2))}
  // carry enough speed over a jump
- if(T.gap>=0){const to=(T.gap-c.k+T.n)%T.n;if(to<14)pace=Math.max(pace,.86)}
+ for(const J of T.gaps)if((J.g-c.k+T.n)%T.n<14)pace=Math.max(pace,.86);
  v=Math.min(v,TUNE.top*pace);c.gas=sp<v?1:0;c.brk=sp>v+3?1:0;c.hand=Math.abs(e)>.62&&sp>17?1:0;
  if(sp<3)c.stuck+=dt;else c.stuck=0;if(c.stuck>2)respawn(c)}
 function step(c,dt){

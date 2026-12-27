@@ -116,7 +116,7 @@ function foeStep(dt){const ms=absS(me);
  foes=foes.filter(o=>o.hp>0&&!o.gone);
  // rivals with guns shoot whoever is in front of them
  if(E.def.fight&&E.def.rivalGuns&&E.t>E.arm0)for(const c of cars){if(c.dead||c.human||c.role==='traffic'||(c.shootT-=dt)>0)continue;c.shootT=1.5+Math.random()*1.4;let t=null,b=38*38;for(const q of cars){if(q===c||q.dead)continue;const dd=dist2(q,c);if(dd<b&&Math.cos(wrap(Math.atan2(q.x-c.x,q.z-c.z)-c.a))>.82){b=dd;t=q}}
-  if(t)shots.push({x:c.x,y:c.y+1,z:c.z,...(()=>{const f=Math.sqrt(b)/62,a=Math.atan2(t.x+t.vx*f-c.x,t.z+t.vz*f-c.z)+(Math.random()-.5)*.09;return{vx:Math.sin(a)*62,vz:Math.cos(a)*62}})(),vy:0,t:.8,dmg:6,r:.6,team:1,by:c,pierce:0,hits:[],k:'foe',col:0xff5a5a})}}
+  if(t)shots.push({x:c.x,y:c.y+1,z:c.z,...(()=>{const f=Math.sqrt(b)/62,a=Math.atan2(t.x+t.vx*f-c.x,t.z+t.vz*f-c.z)+(Math.random()-.5)*.09;return{vx:Math.sin(a)*62,vz:Math.cos(a)*62}})(),vy:0,t:.8,dmg:7,r:.6,team:1,by:c,pierce:0,hits:[],k:'foe',col:0xff5a5a})}}
 
 function shotStep(dt){const S=P.S;for(const s of shots){s.t-=dt;
   if(s.home){if(s.home.hp<=0||s.home.dead)s.home=near(s,50);if(s.home){const q=aimAt(s.home),v=Math.hypot(s.vx,s.vz),w=Math.min(70,v+dt*(s.k==='rocket'?46:14)),a=Math.atan2(s.vx,s.vz),b=Math.atan2(q.x-s.x,q.z-s.z),n=a+clamp(wrap(b-a),-dt*(s.turn||6.5),dt*(s.turn||6.5));s.vx=Math.sin(n)*w;s.vz=Math.cos(n)*w;s.vy=(q.y+.8-s.y)*3}}
@@ -197,4 +197,4 @@ function drawFight(dt){const on=E&&P&&mode!=='menu';if(on){const spin=performanc
   beamT-=dt;beamM.visible=beamT>0;if(beamT>0){beamM.position.set(me.m.position.x,me.m.position.y+1,me.m.position.z);beamM.rotation.y=aim.rayA;beamM.material.color.set(aim.ray>0?0xffe27a:0xbff0ff)}
   impactDraw(paused?0:dt)}
  else{bgeo.setDrawRange(0,0);beamM.visible=false;for(const e of numEls)e.hidden=true}
- patchEnd();for(const k in pl)pl[k].end();for(const k in foePool)foePool[k].end()}
+ hazDraw(typeof f==='number'?f:1);patchEnd();for(const k in pl)pl[k].end();for(const k in foePool)foePool[k].end()}
