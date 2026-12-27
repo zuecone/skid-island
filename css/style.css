@@ -183,3 +183,4 @@ kbd{display:inline-block;font:800 14px/1.2 Barlow,sans-serif;background:var(--in
 
 .vote{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:1000px;margin:10px auto;background:#fff;border-radius:12px;padding:9px 12px;box-shadow:0 4px 0 var(--edge)}.vote>span:nth-child(2){flex:1 1 150px}.vote small{display:block;font-size:14px;font-weight:500}
 .fins{flex-wrap:wrap}.fins small{display:block;font-size:13px;font-weight:500}
+#ui .gl{display:grid;place-items:center;margin-top:0;padding:0}
