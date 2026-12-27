@@ -20,6 +20,7 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before changing how the game looks or play
 | `js/hazards.js` | Boost strips and the moving danger of each theme |
 | `js/icons.js` | Every icon, and the view of what is on your car |
 | `js/rewards.js` | Pictures of rewards, and the progress bars |
+| `js/gfx.js` | Detailed graphics: light, surfaces and trackside objects |
 | `js/stats.js` | Records every event, run and choice, and the Stats screen |
 | `js/nav.js` | Moving around menus with a keyboard or gamepad |
 | `js/jumps.js` | Ramps, tricks and landings |
@@ -45,6 +46,7 @@ The tests drive the real game with a stand-in player. They need Python, Playwrig
     python3 tests/menufog.py                                 # menus are clear after a foggy event
     python3 tests/knockout.py                                # how long Knockout lasts, and who goes out
     python3 tests/arrows.py                                  # arrows for enemies out of sight
+    python3 tests/graphics.py                                # both graphics settings, on every theme
     python3 tests/hover.py                                   # buttons stay readable when pointed at
     python3 tests/clicks.py                                  # the menus, as a new player
     python3 tests/layout.py                                  # menus fit at every window size

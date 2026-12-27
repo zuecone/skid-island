@@ -46,10 +46,10 @@ const leafTex=thin=>canvasTex(128,128,x=>{for(let i=0;i<(thin?150:120);i++){cons
 let W={...WX[0],id:0};
 const setW=(wi,look)=>{const L=LOOKS[look];W={...WX[wi],...(L.base||{}),...((L.wx&&L.wx[wi])||{}),id:wi};W.dark=wi===3||!!W.dark;return W};
 function buildWorld(def,wi,mirror){
- if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}
+ if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();if(o.material.bumpMap)o.material.bumpMap.dispose();o.material.dispose()}})}
  world=new THREE.Group();scene.add(world);if(mirror)def={...def,p:def.p.map(p=>[-p[0],p[1],p[2],p[3]])};seed=def.seed||77;setW(wi,def.look);T=makeTrack(def);solids=[];const look=def.look,L=LOOKS[look],rail=def.rail,n=T.n,night=W.dark,snow=wi===2;
  scene.background=new THREE.Color(W.sky);clearAir();
- hemi.intensity=W.amb;sun.intensity=W.sun;sun.color.set(W.sunC);hemi.color.set(night?0x9db8ff:0xffffff);
+ hemi.intensity=W.amb;sun.intensity=W.sun;sun.color.set(W.sunC);hemi.color.set(night?0x9db8ff:0xffffff);hemi.groundColor.set(0x8a8f70);lightUp3();
  const at=(i,o)=>[T.P[i].x-T.D[i][1]*o,T.P[i].z+T.D[i][0]*o],put=(o,i,off,y)=>{const[x,z]=at(i,off);o.position.set(x,T.H[i]+(y||0),z);o.rotation.y=Math.atan2(T.D[i][0],T.D[i][1]);world.add(o);return o};
  // ── ground: natural shape, bent to meet every stretch of road that sits on it
  const w=GN+1;hgt=new Float32Array(w*w);const nd=new Float32Array(w*w),palm=look==='palm';
@@ -64,28 +64,29 @@ function buildWorld(def,wi,mirror){
  const pos=[],col=[],uv=[],ix=[],c=new THREE.Color(),C=h=>new THREE.Color(h);
  const grass=C(ART.ground?(night?0xb8c4d8:0xffffff):look==='canyon'&&!snow&&!night?(wi===1?0xb58a45:0x9db04c):W.grass),grass2=grass.clone().multiplyScalar(ART.ground?1:.8),dry=C(L.dry||(snow?0xe4ebf0:night?0x4a5f45:wi===1?0x8a6a34:0xa3a544)),
   sand=C(L.sand?L.sand:night?0x8d8468:snow?0xe6e2d6:0xf3dca2),dirtC=C(night?0x4a3a2e:snow?0xb9aa9a:0x7a5638),rock=C(L.rock).multiplyScalar(wi===3?.5:1),rock2=rock.clone().multiplyScalar(.72),deepC=C(W.sea).multiplyScalar(.8),foam=C(L.foam||(night?0x9db2c8:0xffffff));
+ if(GFX&&!L.bare&&!night&&!snow&&!ART.ground&&wi===0){const m=C(0x6f7a3a);grass.lerp(m,.42);grass2.copy(grass).multiplyScalar(.72);dry.lerp(C(0x9a8a4a),.5)}
  for(let j=0;j<w;j++)for(let i=0;i<w;i++){const o=j*w+i,x=G0+i*GS,z=G0+j*GS,y=hgt[o],sl=Math.hypot((hgt[j*w+Math.min(GN,i+1)]-hgt[j*w+Math.max(0,i-1)]),(hgt[Math.min(GN,j+1)*w+i]-hgt[Math.max(0,j-1)*w+i]))/(2*GS),v=wob(x*2.3+9,z*2.1);
-  pos.push(x,y,z);uv.push(x/9,-z/9);
+  pos.push(x,y,z);uv.push(x/(GFX?17:9),-z/(GFX?17:9));
   c.copy(grass).lerp(grass2,clamp(v*.6+.4,0,1));if(!ART.ground)c.lerp(dry,ss(.5,1.1,wob(x*1.4-30,z*1.7+12))*.7);
   c.lerp(sand,ss(palm?2.6:1.7,palm?1.9:1.1,y+v*.25));
   const band=look==='canyon'?.5+.5*Math.sin(y*2.4+v):.5+.5*v,rk=ss(.62,1.05,sl)*(snow?.75:1)*(y>.6?1:0);if(look==='canyon'&&y>8&&Math.hypot(x,z)<88)c.lerp(C(0xe08a4c).multiplyScalar(night?.45:1),snow?.25:.75);
   c.lerp(band>.5?rock:rock2,rk);if(y<.25)c.copy(y>-.55?foam:sand).lerp(deepC,ss(-.6,-4.5,y));col.push(c.r,c.g,c.b)}
  for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const a=j*w+i,b=a+1,d=a+w,e=d+1;if(Math.max(hgt[a],hgt[b],hgt[d],hgt[e])<-6.8)continue;if((i+j)&1)ix.push(a,d,b,b,d,e);else ix.push(a,d,e,a,e,b)}
  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));tg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));tg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));tg.setIndex(ix);tg.computeVertexNormals();
- const gt=ART.ground?artTex('ground',true):canvasTex(256,256,x=>{x.fillStyle='#e9e9e9';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const v=190+rnd()*65|0;x.strokeStyle=`rgba(${v},${v},${v},.8)`;x.lineWidth=1+rnd();const a=rnd()*256,b=rnd()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a+rnd()*8-4,b-3-rnd()*7);x.stroke()}});
- const tm=new THREE.Mesh(tg,lam(0xffffff,{vertexColors:true,map:gt}));tm.receiveShadow=true;tm.castShadow=true;world.add(tm);
+ const gg3=GFX&&!ART.ground?grassTex(L.bare):null;const gt=gg3?gg3[0]:ART.ground?artTex('ground',true):canvasTex(256,256,x=>{x.fillStyle='#e9e9e9';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const v=190+rnd()*65|0;x.strokeStyle=`rgba(${v},${v},${v},.8)`;x.lineWidth=1+rnd();const a=rnd()*256,b=rnd()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a+rnd()*8-4,b-3-rnd()*7);x.stroke()}});
+ const tm=new THREE.Mesh(tg,rough3({vertexColors:true,map:gt,roughness:.96},gg3&&gg3[1],.09));tm.receiveShadow=true;tm.castShadow=true;world.add(tm);
  const seaT=canvasTex(256,256,x=>{x.fillStyle='#dfe9ea';x.fillRect(0,0,256,256);for(let i=0;i<70;i++){x.strokeStyle=`rgba(255,255,255,${.15+rnd()*.35})`;x.lineWidth=2+rnd()*4;const a=rnd()*256,b=rnd()*256;x.beginPath();x.moveTo(a,b);x.bezierCurveTo(a+14,b-10,a+30,b+10,a+46,b);x.stroke()}});seaT.repeat.set(46,46);
- const sea=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),L.glow?new THREE.MeshBasicMaterial({color:W.sea,map:seaT}):lam(W.sea,{transparent:true,opacity:L.solidSea?1:night?.8:.6,map:L.solidSea?null:seaT}));sea.rotation.x=-Math.PI/2;world.add(sea);world.userData.sea=sea;
+ const sea=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),L.glow?new THREE.MeshBasicMaterial({color:W.sea,map:seaT}):GFX&&!L.solidSea?seaMat():lam(W.sea,{transparent:true,opacity:L.solidSea?1:night?.8:.6,map:L.solidSea?null:seaT}));sea.rotation.x=-Math.PI/2;world.add(sea);world.userData.sea=sea;
  const deep=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),lam(deepC));deep.rotation.x=-Math.PI/2;deep.position.y=-6.7;world.add(deep);
  // ── road surface
  const base=(!snow&&L.road)||['#2c2e33','#23262c','#7f8890','#262a36'][wi],Hy=l=>k=>T.H[k]+l,solid=i=>T.ty[i]!=='g',tar=i=>solid(i)&&T.ty[i]!=='d',isD=i=>T.ty[i]==='d',X=i=>(i+n)%n;
- const rt=canvasTex(256,512,x=>{x.fillStyle=base;x.fillRect(0,0,256,512);for(let i=0;i<1500;i++){x.fillStyle=rnd()>.5?'#ffffff0b':'#00000016';x.fillRect(rnd()*256,rnd()*512,2,3)}
+ const r3=GFX?tarmacTex(base,snow,1):null;const rt=r3?r3[0]:canvasTex(256,512,x=>{x.fillStyle=base;x.fillRect(0,0,256,512);for(let i=0;i<1500;i++){x.fillStyle=rnd()>.5?'#ffffff0b':'#00000016';x.fillRect(rnd()*256,rnd()*512,2,3)}
   for(let i=0;i<46;i++){const g=(rnd()+rnd()+rnd())/3*200+28;x.fillStyle=snow?'#ffffff14':'#00000026';x.fillRect(g,0,3+rnd()*9,512)}
   if(snow){x.fillStyle='#eef4f7c8';x.fillRect(0,0,44,512);x.fillRect(212,0,44,512);x.fillStyle='#eef4f755';x.fillRect(112,0,30,512)}
   x.fillStyle=snow?'#ffffff':'#d9dbd8';x.fillRect(22,0,3,512);x.fillRect(231,0,3,512)});
  const dt=canvasTex(256,256,x=>{x.fillStyle=palm?'#d9bd84':snow?'#b7a998':'#6d4c33';x.fillRect(0,0,256,256);for(let i=0;i<1100;i++){x.fillStyle=rnd()>.5?'#ffffff12':'#0000001c';x.fillRect(rnd()*256,rnd()*256,2+rnd()*3,3+rnd()*8)}for(let i=0;i<14;i++){x.fillStyle='#00000018';x.fillRect(30+rnd()*190,0,5+rnd()*8,256)}});
  const add=(g,m,cast)=>{const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!cast;world.add(o);return o};
- add(ribbon(-ROAD,Hy(0),ROAD,Hy(0),tar,null,14),lam(night?0xaab4cc:0xffffff,{map:rt,side:2}),true);
+ add(ribbon(-ROAD,Hy(0),ROAD,Hy(0),tar,null,14),r3?rough3({color:night?0xaab4cc:0xffffff,map:rt,side:2,roughness:W.id===1?.38:.82,envMapIntensity:W.id===1?.8:night?.15:.3},r3[1],.035):lam(night?0xaab4cc:0xffffff,{map:rt,side:2}),true);
  add(ribbon(-ROAD-1.4,Hy(-.02),ROAD+1.4,Hy(-.02),isD,null,7),lam(night?0x8a93a8:0xffffff,{map:dt,side:2}));
  // ── kerbs, concrete walls, retaining walls
  const near=i=>{let m=0;for(let k=-7;k<=7;k++)m=Math.max(m,Math.abs(T.K[X(i+k)]));return m},kerb=i=>tar(i)&&near(i)>.017?((i>>1)&1?L.kerb[0]:L.kerb[1]):false,vm=()=>lam(night?0x9aa6c0:0xffffff,{vertexColors:true,side:2}),kvm=()=>L.neon?new THREE.MeshBasicMaterial({vertexColors:true,side:2}):vm();
@@ -132,6 +133,7 @@ function buildWorld(def,wi,mirror){
  if(L.props)L.props({spot,inst,mesh,night,snow,wi,rnd,add,C,rock,bend});
  if(mix.length)spot(9000,touch?260:380,11.5,46,(x,y,z)=>{let k=pick(mix);// nothing tall in front of the road, where it would hide the cars
   if(['palm','leaf','tall','pine'].includes(k)&&T.P.some(p=>Math.abs(p.x-x)<7&&z>p.z&&z-p.z<20))k='bush';const s=.8+rnd()*.55,far=1;kinds[k].push({x,y:y-.1,z,s:k==='rock'?s*1.2:s*far,r:rnd()*6.3,c:pick(W.leaf)})},2.1);
+ T.paint=paint;trackside(add,at,X,tar,near,kinds);
  const tint=(l,f)=>l.map(t=>({...t,c:f(t)}));
  if(ART.tree){const pl=[0,1,2].map(i=>{const q=new THREE.PlaneGeometry(8,8);q.translate(0,3.9,0);q.rotateY(i*Math.PI/3);return q}),tx=artTex('tree');
   const m=inst(merge(pl),new THREE.MeshBasicMaterial({color:[0xffffff,0xc4ccd0,0xf0f4f8,0x5a6a8c][wi],map:tx,alphaTest:.45,side:2}),[].concat(kinds.palm,kinds.leaf,kinds.tall,kinds.pine).map(t=>({x:t.x,y:t.y,z:t.z,s:t.s,r:t.r})),true);m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tx,alphaTest:.45});kinds.palm=[];kinds.leaf=[];kinds.tall=[];kinds.pine=[]}
@@ -161,5 +163,6 @@ function buildWorld(def,wi,mirror){
  if(night){const lamps=[],poles=[];for(let i=6;i<n;i+=17){if(!solid(i))continue;const s=(i>>4)&1?1:-1,[x,z]=at(i,s*(ROAD+1.1));poles.push({x,y:T.H[i]+2.7,z});lamps.push({x,y:T.H[i]+5.4,z})}
   inst(new THREE.CylinderGeometry(.1,.15,5.4,5),lam(0x8d98a3),poles);inst(new THREE.SphereGeometry(.5,8,6),new THREE.MeshBasicMaterial({color:0xffe6a0}),lamps);const gl=canvasTex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#ffdf90aa');g.addColorStop(1,'#ffdf9000');x.fillStyle=g;x.fillRect(0,0,64,64)}),pg=new THREE.PlaneGeometry(19,19);pg.rotateX(-Math.PI/2);
   inst(pg,new THREE.MeshBasicMaterial({map:gl,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-40}),lamps.map(l=>({x:l.x,y:l.y-5.2,z:l.z})))}
+ wearAndShade(add,X,tar,[].concat(kinds.palm.map(t=>({...t,R:8})),kinds.leaf.map(t=>({...t,R:9})),kinds.tall.map(t=>({...t,R:6})),kinds.pine.map(t=>({...t,R:6})),kinds.bush.map(t=>({...t,R:4.4})),kinds.rock.map(t=>({...t,R:4.2})),homes.map(q=>({x:q[0],y:q[1],z:q[2],R:12}))));
  placeKicks();placeRoadThings();drawMapBase();skidReset();
 }

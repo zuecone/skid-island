@@ -16,7 +16,7 @@ const env=(()=>{ // a photo studio at dusk: soft boxes above, a bright horizon a
  x.filter='blur(3px)';x.fillStyle='#fff';for(const[a,b,w,h]of[[40,14,96,34],[190,26,44,22],[300,12,130,30],[462,30,36,18]])x.fillRect(a,b,w,h);x.fillStyle='#39464e';for(let i=0;i<26;i++){const h=5+(i*37%19);x.fillRect(i*20,128-h,13+(i*7%8),h)}
  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(R),e=pm.fromEquirectangular(t).texture;return e})();
 // Finishes for the paint: name, car level that opens it, roughness, metalness, clear coat, wear
-const FINISH=[['Showroom',0,.34,.1,1,0],['Toy',0,.55,.05,0,0],['Road-worn',1,.5,.15,.35,1],['Metallic',2,.3,.62,1,0],['Matt black trim',3,.72,.2,0,.35],['Candy chrome',5,.09,.95,1,0]];
+const FINISH=[['Showroom',0,.34,.1,1,0],['Toy',0,.55,.05,0,0],['Road-worn',1,.5,.15,.35,1],['Metallic',2,.3,.62,1,0],['Black trim',3,.72,.2,0,.35],['Chrome',5,.09,.95,1,0]];
 const finNow=()=>{const i=save.fin||0;return FINISH[i]&&(meta.all||carLevel(meta.carNow)>=FINISH[i][1])?i:0};
 const paintMat=(f,map)=>{const[, ,r,m,cc]=FINISH[f];return touch||!cc?std(0xffffff,r,m,{map}):new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:r,metalness:m,clearcoat:cc,clearcoatRoughness:.06,envMap:env,envMapIntensity:W.dark?.5:.95,map})};
 const std=(c,rough,metal,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:rough,metalness:metal,envMap:env,envMapIntensity:W.dark?.4:.75},o));
