@@ -17,13 +17,13 @@ function addCar(o){ // o: s, off, color, body, no, name, role ('me','rival','cop
 function spawnCars(what){clearCars();const mine=carById(meta.carNow),pal=COLORS.filter((_,i)=>i!==save.car);
  for(let i=0;i<8;i++)addCar({s:-4-i*3,off:(i&1?1:-1)*2.9,color:i?pal[i-1]:COLORS[save.car],body:i?(mine.body+i)%KINDS.length:mine.body,no:i?[0,7,3,88,22,5,41,9][i]:1,art:i?null:ART.wrap,role:'rival',skill:.94-i*.014,name:NAMES[i],size:i?1:mine.m.size,cop:!i&&mine.cop});me=cars[0];camYaw=me.a}
 const roadY=c=>{const i=Math.floor(c.s)%T.n,f=c.s-Math.floor(c.s),j=(i+1)%T.n;return T.ty[j]==='g'&&T.ty[i]!=='g'?T.H[i]:lerp(T.H[i],T.H[j],f)};
-const groundY=c=>T.ty[Math.floor(c.s)%T.n]==='g'?-99:roadY(c);
+const groundY=c=>T.ty[Math.floor(c.s)%T.n]==='g'?-99:roadY(c)+kickY(c);
 const rough=c=>T.ty[c.k]==='d';
 function locate(c){let b=1e9,k=c.k;for(let j=-6;j<=8;j++){const i=(c.k+j+T.n)%T.n,d=(T.P[i].x-c.x)**2+(T.P[i].z-c.z)**2;if(d<b){b=d;k=i}}
  const old=c.k;c.k=k;if(old>T.n*.75&&k<T.n*.25)crossed(c);else if(old<T.n*.25&&k>T.n*.75)c.lap--;
  const dx=c.x-T.P[k].x,dz=c.z-T.P[k].z,al=dx*T.D[k][0]+dz*T.D[k][1];c.d=-dx*T.D[k][1]+dz*T.D[k][0];
  let s=k+clamp(al/2,-.5,.5);c.s=s<0?0:Math.min(s,T.n-.001)}
-function respawn(c){let k=c.k;if(T.ty[k]==='g')k=(T.land+3)%T.n;c.k=k;c.x=T.P[k].x;c.z=T.P[k].z;c.a=c.pa=Math.atan2(T.D[k][0],T.D[k][1]);c.vx=T.D[k][0]*9;c.vz=T.D[k][1]*9;c.w=0;c.vy=0;c.y=T.H[k]+1.5;c.px=c.x;c.pz=c.z;c.py=c.y;c.stuck=0;c.spinT=0;c.blink=1.5;c.boost=c.charge=0;locate(c)}
+function respawn(c){c.tr=null;c.air=false;c.airT=0;let k=c.k;if(T.ty[k]==='g')k=(T.land+3)%T.n;c.k=k;c.x=T.P[k].x;c.z=T.P[k].z;c.a=c.pa=Math.atan2(T.D[k][0],T.D[k][1]);c.vx=T.D[k][0]*9;c.vz=T.D[k][1]*9;c.w=0;c.vy=0;c.y=T.H[k]+1.5;c.px=c.x;c.pz=c.z;c.py=c.y;c.stuck=0;c.spinT=0;c.blink=1.5;c.boost=c.charge=0;locate(c)}
 function crossed(c){c.lap++;if(sim||mode==='menu'||c.done)return;const t=time-c.t0;if(c.lap>0&&c.t0){if(!c.best||t<c.best)c.best=t}else if(c.lap>0&&!c.best)c.best=t;c.t0=time;if(E)E.onLap(c)}
 function drive(c,dt){ // steering for everyone but you: aim down the road, slow for bends
  const sp=Math.hypot(c.vx,c.vz),L=4+sp*.13|0,i=(c.k+L)%T.n;let ln=c.lane,pace=c.skill;
@@ -66,8 +66,8 @@ function step(c,dt){
  if(T.ty[c.k]!=='g'){const lim=ROAD-1.05,e=Math.abs(c.d)-lim;if(e>0){ // walls: slide along them, lose a little speed
   const sg=Math.sign(c.d),rx=-T.D[c.k][1]*sg,rz=T.D[c.k][0]*sg,vn=c.vx*rx+c.vz*rz;c.x-=rx*e;c.z-=rz*e;c.d=lim*sg;if(vn>0){const f=1-Math.min(.22,vn*.011);c.vx=(c.vx-rx*vn*1.2)*f;c.vz=(c.vz-rz*vn*1.2)*f;if(vn>6)puffAt(c,2,0xffd27a);if(c.human&&!sim){if(vn>2)bump(vn);if(vn>16&&P)hurtMe((vn-16)*(E&&E.def.fight?.3:.18),'wall')}}}}
  const gy=groundY(c),grav=Q.gravity*(LOOKS[T.def.look].gravity||1)*(tw.floaty?.5:1);
- if(c.air){c.airT+=dt;c.vy-=Math.max(grav,9)*dt;c.y+=c.vy*dt;if(gy>c.y+2.8){fell(c);return}if(c.y<=gy){c.y=gy;if(c.vy<-6){puffAt(c,5);if(c.human&&!sim){bump(6);landed(c)}}c.air=false;c.airT=0;c.vy=0}}
- else{const rise=gy<-50?-999:(gy-c.y)/dt;if(gy<c.y-.25&&c.vy>-8||rise<c.vy-14){c.air=true;c.vy=Math.max(c.vy,0);c.y+=c.vy*dt}else{c.vy=lerp(c.vy,clamp(rise,-12,12),.5);c.y=gy}}
+ if(c.air){c.airT+=dt;c.vy-=Math.max(grav,9)*dt;c.y+=c.vy*dt;trickStep(c,dt);if(gy>c.y+2.8){fell(c);return}if(c.y<=gy){c.y=gy;if(c.vy<-6){puffAt(c,5);if(c.human&&!sim){bump(6);landed(c)}}if(c.human&&!sim)landTrick(c);c.air=false;c.airT=0;c.vy=0}}
+ else{const rise=gy<-50?-999:(gy-c.y)/dt;if(gy<c.y-.25&&c.vy>-8||rise<c.vy-14){c.air=true;c.vy=Math.max(c.vy,0);takeoff(c);c.y+=c.vy*dt}else{c.vy=lerp(c.vy,clamp(rise,-12,15),.5);c.y=gy}}
  if(Math.abs(c.d)>24||c.y<T.H[c.k]-8)fell(c)
 }
 function fell(c){respawn(c);if(c.human&&!sim&&P)hurtMe(8,'fall')}

@@ -1,11 +1,11 @@
 """Every menu, at several window sizes: the background must cover all the text, and all of it must be reachable by scrolling."""
 from harness import game
 from screens import SAVE,RUN
-JS='''name=>{const u=$('ui'),p=u.querySelector('.panel'),bad=[],pr=p.getBoundingClientRect();let low=0,right=0;for(const e of p.querySelectorAll('*')){if(e.closest('svg')&&e.tagName!=='svg')continue;const r=e.getBoundingClientRect();if(!r.width)continue;low=Math.max(low,r.bottom);right=Math.max(right,r.right)}
+JS='''name=>{const u=$('ui'),p=u.querySelector('.panel'),bad=[],pr=p.getBoundingClientRect();let low=0,right=0;for(const e of p.querySelectorAll('*')){if(e.closest('svg')&&e.tagName!=='svg')continue;const r=e.getBoundingClientRect();if(!r.width||e.closest('.tabs,.scroll')&&!e.matches('.tabs,.scroll'))continue;low=Math.max(low,r.bottom);right=Math.max(right,r.right)}
  if(low>pr.bottom+1)bad.push('text '+Math.round(low-pr.bottom)+'px below background');if(right>innerWidth+1)bad.push('too wide by '+Math.round(right-innerWidth));
  u.scrollTop=0;const top=(u.querySelector('h1')||p).getBoundingClientRect().top;if(top<-1)bad.push('top cut off by '+Math.round(-top));u.scrollTop=1e6;const b=p.getBoundingClientRect().bottom;if(b>innerHeight+1)bad.push('bottom out of reach by '+Math.round(b-innerHeight));u.scrollTop=0;return bad.join(', ')}'''
-SCREENS=[('home',"ACT.home()"),('garage',"ACT.car('brute','run')"),*[('progress '+t,f"ACT.prog('{t}')") for t in('level','tracks','goals','shop')],('quick',"ACT.quick()"),*[('how '+t,f"ACT.how('{t}')") for t in('basics','events','words')],('options',"ACT.options()"),('route',RUN+"screens.route()"),
- ('result',"run.offer=[{k:'gun',id:'pepper',evo:1},{k:'part',id:'oil'},{k:'part',id:'spare'}];run.result={ok:true,stars:3,text:'You win',got:56,note:'A note about the car.',kills:12,xp:29};screens.result()"),
+SCREENS=[('home',"ACT.home()"),('garage',"ACT.car('brute','run')"),*[('progress '+t,f"ACT.prog('{t}')") for t in('level','tracks','goals','shop','stats')],('quick',"ACT.quick()"),*[('how '+t,f"ACT.how('{t}')") for t in('basics','events','words')],('options',"ACT.options()"),('route',RUN+"screens.route()"),
+ ('result',"run.offer=[{k:'gun',id:'pepper',evo:1},{k:'part',id:'oil'},{k:'part',id:'spare'}];run.result={ok:true,stars:3,text:'You win',got:56,note:'A note about the car.',rules:starRules({type:'getaway',diff:1,hpMax:104}),mine:'you lost 76 health',kills:12,xp:29};screens.result()"),
  ('briefing',"run.cards[0]={type:'getaway',track:'palm',wx:0,twist:'crowd',danger:true,reward:'rare'};run.offer=null;goEvent(0)"),('pause',"ACT.begin();mode='race';pause(true)"),('run over',"ACT.quit()")]
 bad=0
 for w,h,m in [(1280,720,0),(734,635,0),(900,420,0),(1920,1080,0),(390,780,1),(360,600,1),(844,390,1)]:

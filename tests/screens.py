@@ -12,10 +12,10 @@ RUN="Math.random=(()=>{let s=4;return()=>(s=s*16807%2147483647)/2147483647})();n
 def shots(pg,pre):
     s=lambda n:(pg.evaluate("for(let i=0;i<40;i++)tick(DT);draw(1,DT)"),pg.screenshot(path=f'/tmp/skid/{pre}{n}.png'))
     s('home')
-    for n,j in [('garage',"ACT.car('brute','run')"),('prog',"ACT.prog('level')"),('tracks',"ACT.prog('tracks')"),('goals',"ACT.prog('goals')"),('shop',"ACT.prog('shop')"),('quick',"ACT.quick()"),('route',RUN+"screens.route()"),('result',"run.offer=[{k:'gun',id:'pepper',evo:1},{k:'part',id:'oil'},{k:'part',id:'spare'}];run.result={ok:true,stars:3,text:'You win',got:56,note:'',kills:12,xp:29};screens.result()"),('over',"run.kills=211;run.bosses=1;run.stage=6;endRun(false,{text:'Your car was wrecked'})")]:
+    for n,j in [('garage',"ACT.car('brute','run')"),('prog',"ACT.prog('level')"),('tracks',"ACT.prog('tracks')"),('goals',"ACT.prog('goals')"),('shop',"ACT.prog('shop')"),('stats',"window.__log=1;for(let i=0;i<14;i++){save.quick.ev=Object.keys(EVENTS)[i%10];quickGo();ACT.begin();botOn();play()};ACT.home();ACT.prog('stats')"),('quick',"ACT.quick()"),('route',RUN+"screens.route()"),('result',"run.offer=[{k:'gun',id:'pepper',evo:1},{k:'part',id:'oil'},{k:'part',id:'spare'}];run.result={ok:true,stars:3,text:'You win',got:56,note:'',kills:12,xp:29,rules:starRules({type:'getaway',diff:1,hpMax:104}),mine:'you lost 14 health'};screens.result()"),('over',"run.kills=211;run.bosses=1;run.stage=6;endRun(false,{text:'Your car was wrecked'})")]:
         pg.evaluate(j+';1'); s(n)
 if __name__=='__main__':
-    names=['home','garage','prog','tracks','goals','shop','quick','route','result','over']
+    names=['home','garage','prog','tracks','goals','shop','stats','quick','route','result','over']
     if 'ui' in sys.argv or len(sys.argv)<2:
         with game(save=SAVE) as pg: shots(pg,'d_'); print(pg.errors)
         sheet(['d_'+n for n in names],'ui',960,540,2)

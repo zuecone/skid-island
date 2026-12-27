@@ -1,0 +1,92 @@
+# Skid Island design rules
+
+These rules keep the game one game. They can change, but only on purpose: see "Changing a rule".
+
+## What the game is
+
+A bright, toy-like drift racer where every run turns your car into something ridiculous. Good driving is how you fight.
+
+### Five pillars
+
+1. **Drifting is the engine of everything.** Boosts, fire rate and specials all grow from it. A new feature should make drifting more useful, never less.
+2. **You drive, the guns shoot.** Weapons aim and fire by themselves. The player's hands stay on the car.
+3. **Every event is a different question.** An event type must ask for a different way of driving, not only different enemies.
+4. **Hard but fair.** You can see what hit you and how to avoid it next time. Losing should make you want one more run.
+5. **Ready in seconds.** Start a run in two presses. Understand an event in five seconds.
+
+## How it plays
+
+- **Buttons:** steer, drive, brake, drift, special. No sixth action. New moves reuse these in a new situation, as tricks in the air do.
+- **Length:** an event lasts 45 to 90 seconds, a run 15 to 20 minutes.
+- **Parts** should change what you do, not only a number. At least half of new parts must pass this test.
+- **Risk and reward:** the greedy line pays more and costs more. Tricks, ramps, danger cards and glass cannon all work this way.
+- **Every hit can be avoided** by driving well. No unavoidable damage and no hits from off screen without a warning.
+- **Progress** unlocks variety first and power second. A new player with skill can win a run without the workshop.
+- **A new theme** needs its own look, its own hazard and its own enemy before it counts as finished.
+
+### Difficulty
+
+Normal is the real game. Relaxed is for a gentle time, Brutal for experts, and heat goes beyond that. Targets, to check against play data:
+
+| Measure | Target on Normal |
+| --- | --- |
+| Pass rate of an ordinary event | 65 to 85% |
+| Runs that reach the first boss | about half |
+| First boss beaten | 50 to 60% of tries |
+| Runs won, after ten hours of play | 10 to 20% |
+| Any one cause of damage | under 40% of all damage |
+| Any one weapon or part, when offered | taken 20 to 60% of the time |
+| Frame rate | 60, and never under 40 on a mid-range phone |
+
+## How it looks
+
+**The idea:** a die-cast car set on a race track. Menus are made from the track itself: tarmac, kerbs, painted signs.
+
+- **Colour has a job, in menus and in the race.**
+
+| Colour | Value | Always means |
+| --- | --- | --- |
+| Yellow | `#ffc93c` | Yours: boost, scrap, hints, something good to grab |
+| Pink and red | `#ff3f8a`, `#f2543d` | Danger in the race. Red is also the main button in menus |
+| Blue | `#2f9bff` | Your special, and experience |
+| Green | `#3ecf8e` | Health and repairs |
+| Tarmac | `#23262b` | Headers and bars |
+| Cream | `#fff4dc` | The page |
+| White | `#ffffff` | Cards you can press |
+| Ink | `#10303a` | Text |
+
+  Rarity: grey, blue, purple, orange. Nothing else uses purple in menus.
+- **Type:** Bungee for titles, big numbers and main buttons. Barlow for everything else. Nothing under 13 px. Sentence case, not capitals.
+- **Shape:** rounded corners of 10 to 18 px, a solid drop edge under anything you can press, a kerb stripe on top of every panel.
+- **One main button per screen,** in red. Everything else is white or yellow.
+- **Every screen has the same order:** tarmac header with the title and Back, then what matters now, then the details.
+- **In a race** the middle of the screen belongs to the road. Status sits in the corners. One message at a time.
+- **Camera:** fixed heading, tilted about 52 degrees. Other views are options, never needed.
+- **Motion:** short and springy, and off when the device asks for less motion.
+- **Words:** plain and short. Say what to do, then why. No jargon without an entry in How to play.
+
+## Built for every platform
+
+Every menu must work by mouse, touch, keyboard and gamepad, from 360 px wide to a TV. That is what Steam, Steam Deck and phones will need. `tests/layout.py` checks the sizes.
+
+## Changing a rule
+
+When an idea breaks a rule:
+
+1. Name the rule it breaks.
+2. Say what we gain and what we lose.
+3. Try the version that keeps the rule first. If it is not good enough, change the rule here and log it below.
+
+Balance changes come from play data or from a player saying what they felt, never from a hunch alone. Change one thing at a time where possible.
+
+## Decisions
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-27 | The fixed camera is the default | It matches the feel we are after. Chase views and distance are options |
+| 2026-12-27 | Weapons aim themselves | Steering, drifting and aiming at once is too much, above all on a phone |
+| 2026-12-27 | Runs of eight events replace the three-race cup | A run gives choices and a build |
+| 2026-12-27 | Tricks reuse steer and drift instead of a new button | Keeps five buttons |
+| 2026-12-27 | Normal became harder: top 3 instead of top 5, stronger enemies, no free repair | Henry found it too easy |
+| 2026-12-27 | Enemy shots are always pink or red | Orange and blue shots looked like the player's own |
+| 2026-12-27 | Menus use tarmac, kerbs and white cards | Beige buttons on a beige page were hard to read |

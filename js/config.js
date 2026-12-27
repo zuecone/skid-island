@@ -10,7 +10,7 @@ const WX=[
 const COLORS=[0xf2543d,0xffc93c,0x2f9bff,0x3ecf8e,0xb06cf0,0xffffff,0xff8fc0,0x333a44];
 const COLOR_NAMES=['Red','Yellow','Blue','Green','Purple','White','Pink','Black'];
 const NAMES=['You','Brakes McCoy','Old Salt','Turnip','Vesna','Doc Gravel','Pogo','Lady Clutch'];
-const LEVELS=[['Easy',.8],['Fair',.91],['Fierce',1.02]];
+const LEVELS=[['Easy',.84],['Fair',.96],['Fierce',1.05]];
 // Car bodies: cross-sections along the length [z, half width, sill, shoulder, top]; front is +z.
 const KINDS=[
  {name:'Hatch',paint:0,L:[-2.02,2.06],wb:[1.32,-1.3],body:[[-2.02,.8,.5,.86,.92],[-1.9,.95,.36,1,1.08],[-1.3,1.02,.32,1.05,1.14],[0,.98,.3,1.02,1.13],[1,1,.32,.98,1.08],[1.75,.96,.34,.88,.95],[2,.84,.4,.72,.76],[2.06,.7,.46,.62,.66]],
@@ -31,3 +31,4 @@ const KINDS=[
   cab:[[-1.5,.78],[1.3,.8],[-.8,.56],[.1,.54],1.34]},
  {name:'Hot rod',paint:2,w:.55,tr:.96,blower:1,L:[-2,2.3],wb:[1.75,-1.25],body:[[-2,.8,.46,1,1.06],[-1.8,.92,.36,1.1,1.16],[-.9,.94,.34,1.08,1.16],[0,.8,.36,1,1.08],[.6,.6,.4,.98,1.06],[1.8,.5,.42,.92,.98],[2.2,.46,.46,.84,.88],[2.3,.42,.5,.8,.84]],
   cab:[[-1.6,.76],[.05,.72],[-1.35,.66],[-.3,.62],1.62]}];
+const BUILD=8; // raise this with every balance change, so play data can be compared

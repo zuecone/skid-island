@@ -159,5 +159,5 @@ function buildWorld(def,wi,mirror){
  if(night){const lamps=[],poles=[];for(let i=6;i<n;i+=17){if(!solid(i))continue;const s=(i>>4)&1?1:-1,[x,z]=at(i,s*(ROAD+1.1));poles.push({x,y:T.H[i]+2.7,z});lamps.push({x,y:T.H[i]+5.4,z})}
   inst(new THREE.CylinderGeometry(.1,.15,5.4,5),lam(0x8d98a3),poles);inst(new THREE.SphereGeometry(.5,8,6),new THREE.MeshBasicMaterial({color:0xffe6a0}),lamps);const gl=canvasTex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#ffdf90aa');g.addColorStop(1,'#ffdf9000');x.fillStyle=g;x.fillRect(0,0,64,64)}),pg=new THREE.PlaneGeometry(19,19);pg.rotateX(-Math.PI/2);
   inst(pg,new THREE.MeshBasicMaterial({map:gl,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-40}),lamps.map(l=>({x:l.x,y:l.y-5.2,z:l.z})))}
- drawMapBase();skidReset();
+ placeKicks();drawMapBase();skidReset();
 }

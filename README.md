@@ -2,6 +2,8 @@
 
 A top-down drift racing roguelite with weapons that aim themselves. Built with plain JavaScript and Three.js r128, with no build step: open `index.html` in a browser with an internet connection.
 
+Read [docs/DESIGN.md](docs/DESIGN.md) before changing how the game looks or plays.
+
 ## Where things are
 
 | File | What it holds |
@@ -14,6 +16,9 @@ A top-down drift racing roguelite with weapons that aim themselves. Built with p
 | `js/events.js` | The ten event types and how they are scored |
 | `js/combat.js` | Weapons, enemies, bosses and how fights are drawn |
 | `js/drive.js` | Driving, rivals, walls and collisions |
+| `js/stats.js` | Records every event, run and choice, and the Stats screen |
+| `js/nav.js` | Moving around menus with a keyboard or gamepad |
+| `js/jumps.js` | Ramps, tricks and landings |
 | `js/world.js` | Turns a track into an island |
 | `js/cars.js` | Builds the car models and their paint |
 | `js/help.js` | Briefings, hints, on-screen controls and How to play |
@@ -28,6 +33,7 @@ The tests drive the real game with a stand-in player. They need Python, Playwrig
     THREE_JS=path/to/three.min.js python3 tests/tracks.py    # every track can be driven
     python3 tests/events.py                                  # every event type and boss, at three depths
     python3 tests/runs.py 5                                  # whole runs from start to finish
+    python3 tests/jumps.py                                   # ramps, tricks and landings
     python3 tests/clicks.py                                  # the menus, as a new player
     python3 tests/layout.py                                  # menus fit at every window size
     python3 tests/screens.py                                 # pictures of every screen, in /tmp/skid

@@ -1,8 +1,10 @@
-"""Plays whole runs with simple choices, to see how far a run gets, how big builds grow and what gets unlocked."""
+"""runs.py [how many] [difficulty 0-2]. Plays whole runs with simple choices, to see how far a run gets, how big builds grow and what gets unlocked."""
 import json,sys
 from harness import game
 N=int(sys.argv[1]) if len(sys.argv)>1 else 6
+D=int(sys.argv[2]) if len(sys.argv)>2 and sys.argv[2].isdigit() else 1
 with game(save="localStorage.clear()") as pg:
+    pg.evaluate(f'meta.diff={D}')
     pg.evaluate("botOn();const og=goEvent;goEvent=i=>{og(i);count=.02};1")
     for k in range(N):
         r=pg.evaluate('''([k,all])=>{if(all)meta.all=true;const car=CARS.filter(ownsCar)[k%CARS.filter(ownsCar).length];newRun(car.id,0);const log=[];let g=0;

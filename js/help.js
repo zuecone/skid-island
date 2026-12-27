@@ -13,20 +13,20 @@ const controlsList=()=>`<ul class="ctl">${Object.keys(CTL).filter(k=>CTL[k][col(
 
 // What to do in each event. Numbers come from the event itself, so they are always right.
 const GUIDE={
- sprint:{do:()=>['Race two laps against seven rivals.',`Drift through the bends, then let go for a boost. That is how you pass people.`],lose:'You finish 6th or lower.',best:()=>'Win the race.'},
- brawl:{do:()=>['Race two laps. Everyone is armed, including you.','Get close to a rival and your guns fire by themselves.','Wrecked rivals come back after a few seconds.'],lose:'You finish 6th or lower, or run out of health.',best:()=>'Win the race.'},
- knockout:{do:()=>['Every few seconds, the car in last place is removed.','Watch the countdown in the top left, and keep at least one car behind you.'],lose:'You go out before the last five.',best:()=>'Be the last car left.'},
- swarm:{do:()=>['Keep driving until the timer reaches zero.','Enemies come from the front. Your guns fire by themselves.','While you boost, you smash through small enemies without getting hurt.'],lose:'You run out of health.',best:()=>E?`Wreck ${E.target} enemies.`:'Wreck enough enemies.'},
- hunt:{do:()=>['Chase the black cars ahead. They are dark dots on the map.','Get close and your guns do the work. Ramming helps too.','Watch out for the mines they drop.'],lose:'Too many targets are left when the timer ends.',best:()=>'Wreck them all with 12 seconds to spare.'},
- getaway:{do:()=>['Drive two laps. You do not have to wreck anyone.','The police try to ram you. Stay fast, and boost to get away.','Your guns fire at any car that comes close.'],lose:'You run out of health.',best:()=>'Finish with most of your health left.'},
- drift:{do:()=>[`Hold ${ctl('drift')} and steer through the bends to score points.`,'The longer you keep drifting, the more each second is worth.'],lose:'Your score is too low when the timer ends.',best:()=>E?`Score ${E.target} points.`:'Reach the target score.'},
- outrun:{do:()=>['Stay ahead of the road roller until the timer ends.','The top left shows how far behind you it is.','Steer around the slow cars.'],lose:'You run out of health. Being caught costs a lot of it.',best:()=>'Never get caught.'},
- trial:{do:()=>['Drive two laps on your own.','Only your best lap counts, so use the first one to learn the bends.'],lose:'Both laps are too slow.',best:()=>E&&E.gold?`Drive a lap in ${fmt(E.gold)} or less.`:'Beat the target lap.'},
- boss:{do:()=>[...((E&&BOSS_TIPS[E.boss])||['Stay close and your guns fire by themselves.','Red circles on the road are about to explode. Drive out of them.'])],lose:'It gets away when the timer ends, or you run out of health.',best:()=>'Wreck it with 30 seconds to spare.'}};
+ sprint:{do:()=>['Race two laps against seven rivals.',`Drift through the bends, then let go for a boost. That is how you pass people.`],lose:d=>`You finish below ${nth(DIFF[d].need)}.`},
+ brawl:{do:()=>['Race two laps. Everyone is armed, including you.','Get close to a rival and your guns fire by themselves.','Wrecked rivals come back after a few seconds.'],lose:d=>`You finish below ${nth(DIFF[d].need)}, or run out of health.`},
+ knockout:{do:()=>['Every few seconds, the car in last place is removed.','Watch the countdown in the top left, and keep at least one car behind you.'],lose:d=>`You go out before the last ${DIFF[d].need}.`},
+ swarm:{do:()=>['Keep driving until the timer reaches zero.','Enemies come from the front. Your guns fire by themselves.','While you boost, you smash through small enemies without getting hurt.'],lose:'You run out of health.'},
+ hunt:{do:()=>['Chase the black cars ahead. They are dark dots on the map.','Get close and your guns do the work. Ramming helps too.','Watch out for the mines they drop.'],lose:'Too many targets are left when the timer ends.'},
+ getaway:{do:()=>['Drive two laps. You do not have to wreck anyone.','The police try to ram you. Stay fast, and boost to get away.','Your guns fire at any car that comes close.'],lose:'You run out of health.'},
+ drift:{do:()=>[`Hold ${ctl('drift')} and steer through the bends to score points.`,'The longer you keep drifting, the more each second is worth.'],lose:'Your score is too low when the timer ends.'},
+ outrun:{do:()=>['Stay ahead of the road roller until the timer ends.','The top left shows how far behind you it is.','Steer around the slow cars.'],lose:'You run out of health. Being caught costs a lot of it.'},
+ trial:{do:()=>['Drive two laps on your own.','Only your best lap counts, so use the first one to learn the bends.'],lose:'Both laps are too slow.'},
+ boss:{do:()=>[...((E&&BOSS_TIPS[E.boss])||['Stay close and your guns fire by themselves.','Red circles on the road are about to explode. Drive out of them.'])],lose:'It gets away when the timer ends, or you run out of health.'}};
 const BOSS_TIPS={rig:['Catch the truck and stay close. Your guns fire by themselves.','Red circles on the road are about to explode. Drive out of them.','Steer around the mines it drops.'],
- heli:['Keep driving. It stays near you, and your guns fire by themselves.','Red circles on the road are about to explode. Drive out of them.','Slip between the pink shots.'],
- crab:['Stay close behind the crab. Your guns fire by themselves.','When a claw slams down, a ring races along the road. Be boosting when it reaches you and it cannot hurt you.','Its blue shots always leave a gap.']};
-const guideHtml=t=>{const g=GUIDE[t];return`<ol class="todo">${g.do().map(x=>`<li>${x}</li>`).join('')}</ol><dl class="rules"><dt>You fail if</dt><dd>${g.lose}</dd><dt>3 stars</dt><dd>${g.best()}</dd></dl>`};
+ heli:['Keep driving. It stays near you, and your guns fire by themselves.','Red circles on the road are about to explode. Drive out of them.','Pink shots hurt. Slip between them.'],
+ crab:['Stay close behind the crab. Your guns fire by themselves.','When a claw slams down, a ring races along the road. Be boosting when it reaches you and it cannot hurt you.','Its shots always leave a gap.']};
+const guideHtml=(t,d=E&&mode!=='menu'?E.diff:meta.diff)=>{const g=GUIDE[t],lose=typeof g.lose==='function'?g.lose(d):g.lose;return`<ol class="todo">${g.do().map(x=>`<li>${x}</li>`).join('')}</ol><dl class="rules"><dt>You fail if</dt><dd>${lose}</dd></dl>${starRows(starRules(E&&mode!=='menu'?starCtx(E):{type:t,diff:d}))}`};
 const gunLine=t=>EVENTS[t].fight?'<span class="tag hot">Shooting: your guns aim and fire by themselves</span>':'<span class="tag">Driving only: no shooting in this one</span>';
 
 // ── The briefing. Shown the first two times you meet an event, or always if you ask for it in Options.
@@ -43,10 +43,10 @@ addEventListener('keydown',e=>{if(mode==='brief'&&(e.code==='Enter'||e.code==='S
 
 // ── The coach: one hint at a time, only when it looks like you need it
 let tipT=0,tipK='',coach={};
-function tip(k,html,light,secs){if(tipT>0&&tipK!==k&&k!=='wrong')return false;$('tip').innerHTML=html;$('tip').hidden=false;tipK=k;tipT=secs||3.5;lightUp(light);return true}
+function tip(k,html,light,secs){if(tipT>0&&tipK!==k&&k!=='wrong')return false;$('tip').innerHTML=html;$('tip').hidden=false;tipK=k;tipT=secs||3.5;if(E&&E.log&&!E.log.tips.includes(k))E.log.tips.push(k);lightUp(light);return true}
 function lightUp(k){for(const q of['L','R','B','D','S'])$('p'+q).classList.toggle('hint',!!k&&(CTL[k][5]===q||(k==='steer'&&q==='R')));for(const el of $('keys').children)el.classList.toggle('hint',el.dataset.k===k)}
 function tipOff(){tipT=0;tipK='';$('tip').hidden=true;lightUp('')}
-function coachReset(){coach={t:0,slow:0,wall:0,back:0,full:0,held:0,noDrift:0,said:{}};tipOff();$('goal').textContent=(E.type==='boss'?BOSSES[E.boss].name+': ':'')+E.def.goal;drawKeys()}
+function coachReset(){coach={t:0,slow:0,wall:0,back:0,full:0,held:0,noDrift:0,said:{}};tipOff();$('goal').textContent=(E.type==='boss'?BOSSES[E.boss].name+': ':'')+goalText(E.type,E.diff);drawKeys()}
 function drawKeys(){$('keys').innerHTML=Object.keys(CTL).map(k=>`<div data-k="${k}">${ctl(k)}<span>${{gas:'Drive',steer:'Steer',drift:'Drift, then let go',brake:'Brake',special:'Special'}[k]}</span></div>`).join('');coach.col=col()}
 function coachStep(dt){ // called while driving, in real time
  $('goal').hidden=!(mode==='count'||(mode==='race'&&E.t<2.5&&E.type!=='knockout')||(mode==='race'&&coach.t<2.5));
@@ -73,7 +73,9 @@ function coachStep(dt){ // called while driving, in real time
  if(gems.length&&E.after===afterEvent)once('gems','Drive over the yellow gems. They are scrap, which buys repairs and parts','',5);
  if(zones.some(z=>z.team&&z.k==='bomb'))once('bomb','Red circles are about to explode. Drive out of them','',4);
  if(zones.some(z=>z.team&&z.k==='mine'&&dist2(z,me)<900))once('mine','Red mines on the road. Steer around them','',4);
- if(T0.gap>=0&&(T0.gap-me.k+T0.n)%T0.n<22&&sp>10)once('jump','Jump ahead. Go in straight and keep your speed up','',3.5);
+ if(T0.gap>=0&&(T0.gap-me.k+T0.n)%T0.n<22&&sp>10)once('jump',`Jump ahead. In the air, tap ${ctl("steer")} to spin or hold ${ctl("drift")} to flip. Let go before you land`,'',5);
+ if(learned('tip_jump')&&learned('trick')<2&&me.air&&me.airT>.1&&me.airT<.2)tip('trick',`Hold ${ctl('steer')} to spin, ${ctl('drift')} to flip, then let go`,'',1.6);
+ if((T0.kicks||[]).some(q=>q.k-me.k>4&&q.k-me.k<24)&&sp>16)once('kick','Orange ramps are optional. Take one, do a trick and land it for a boost','',4.5);
  if(rough(me)&&!P.S.dirt)once('dirt','Dirt is slippery, so turn in early','',3.5);
  if(P.hp<P.S.maxhp*.3&&!c.said.hp&&tip('hp',E.after===afterEvent?'Health is low. Take it easy and repair at the pit stop afterwards':'Health is low. Keep away from enemies','',3.5))c.said.hp=1}
 
@@ -81,8 +83,27 @@ function coachStep(dt){ // called while driving, in real time
 let howTab='basics';
 screens.how=t=>{howTab=t||howTab;const tabs=[['basics','Basics'],['events','Event types'],['words','What things mean']];let h='';
  if(howTab==='basics')h=`<h3>Controls</h3>${controlsList()}<h3>Drifting is everything</h3><ol class="todo"><li>Hold ${ctl('drift')} while you steer into a bend.</li><li>The bar by your speed fills up. Yellow means it is ready.</li><li>Let go, and the car shoots forward.</li></ol><p>A charged drift also makes your guns fire faster, and boosting smashes through small enemies.</p>
-  <h3>How a run works</h3><ol class="todo"><li>Pick one of the event cards.</li><li>Finish it to earn scrap and a new weapon or part.</li><li>Repair and shop at the pit stop, then pick the next event.</li><li>There are 8 events. The 4th and the last are bosses.</li></ol><p>Your health carries over between events. If the car is wrecked, the run ends, but you keep your bolts, levels and unlocks.</p>`;
+  <h3>Jumps and tricks</h3><ol class="todo"><li>In the air, hold ${ctl('steer')} to spin or ${ctl('drift')} to do a backflip.</li><li>Let go and the car straightens itself. Land straight for a boost, scrap and special charge.</li><li>Land in the middle of a trick and you lose speed and a little health.</li></ol><p>Landing also hurts enemies close to you, and the scrap over a jump can only be picked up in the air.</p><h3>How a run works</h3><ol class="todo"><li>Pick one of the event cards.</li><li>Finish it to earn scrap and a new weapon or part.</li><li>Repair and shop at the pit stop, then pick the next event.</li><li>There are 8 events. The 4th and the last are bosses.</li></ol><p>Your health carries over between events. If the car is wrecked, the run ends, but you keep your bolts, levels and unlocks.</p>`;
  if(howTab==='events')h=Object.entries(EVENTS).map(([k,e])=>`<section class="ev"><h3>${icon(k)}${e.name}</h3>${gunLine(k)}${guideHtml(k)}</section>`).join('');
- if(howTab==='words')h=`<dl class="rules words">${[['Scrap','Money for this run only. Spend it at pit stops.'],['Bolts','Money you keep. Buy cars in the Garage and upgrades in Progress, Workshop.'],['Parts','Upgrades for this run, such as more speed or armour.'],['Weapons','Aim and fire by themselves. Finding the same one again makes it stronger, up to level 4.'],['Supercharge','A level 4 weapon can become far stronger if you also own the part that matches it.'],['Special','Your car’s own trick. It fills up as you drift and wreck things.'],['Stars','How well you did, from 0 to 3. More stars means more scrap and better parts to choose from.'],['Danger','A red card. Harder, but always gives a rare part.'],['Twist','An extra rule for one event, such as fog or low gravity.'],['Heat','Makes runs harder once you have won one. You earn more bolts.'],['Daily run','The same run for everyone, new each day.']].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl><h3>Weapons</h3><ul class="rows">${Object.values(WEAPONS).map(w=>`<li><b>${w.name}</b><span>${w.text}<br>Supercharged by ${PART[w.evo[0]].name}${w.lv>meta.level&&!meta.all?'. Unlocks at level '+w.lv:''}</span></li>`).join('')}</ul>`;
+ if(howTab==='words')h=`<dl class="rules words">${[['Scrap','Money for this run only. Spend it at pit stops.'],['Bolts','Money you keep. Buy cars in the Garage and upgrades in Progress, Workshop.'],['Parts','Upgrades for this run, such as more speed or armour.'],['Weapons','Aim and fire by themselves. Finding the same one again makes it stronger, up to level 4.'],['Supercharge','A level 4 weapon can become far stronger if you also own the part that matches it.'],['Special','Your car’s own trick. It fills up as you drift and wreck things.'],['Stars','How well you did, from 0 to 3. One star is a pass. Each star adds scrap, and more stars make rare parts more likely. The results show what each star needed.'],['Difficulty','Choose it in the Garage before a run. It changes how hard enemies hit and the place you must finish in.'],['Danger','A red card. Harder, but always gives a rare part.'],['Twist','An extra rule for one event, such as fog or low gravity.'],['Heat','Makes runs harder once you have won one. You earn more bolts.'],['Daily run','The same run for everyone, new each day.']].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl><h3>Weapons</h3><ul class="rows">${Object.values(WEAPONS).map(w=>`<li><b>${w.name}</b><span>${w.text}<br>Supercharged by ${PART[w.evo[0]].name}${w.lv>meta.level&&!meta.all?'. Unlocks at level '+w.lv:''}</span></li>`).join('')}</ul>`;
  ui(`<div class="panel"><div class="head"><h2>How to play</h2>${btn('home','Back')}</div><div class="tabs">${tabs.map(x=>`<button data-a="how:${x[0]}" aria-pressed="${x[0]===howTab}">${x[1]}</button>`).join('')}</div>${h}</div>`,'full')};
 Object.assign(ACT,{how(t){screens.how(t)},brief(){save.brief={always:'never',never:'new'}[save.brief]||'always';store();screens.options()},keys(){save.keys={always:'off',off:'auto'}[save.keys]||'always';store();screens.options()},unstick(){pause(false);respawn(me)}});
+
+// ── Stars: what each one needs, in words, with this event's real numbers
+function starRules(x){const n=DIFF[x.diff||0].need,t=x.target,hp=x.hpMax,T3=(a,b,c)=>[a,b,c];
+ switch(x.type){
+  case'sprint':case'brawl':return T3(`Finish in the top ${n}`,n>2?`Finish in the top ${n===5?3:2}`:'Win the race','Win the race');
+  case'knockout':return T3(`Reach the last ${n}`,'Reach the last 2','Be the last car left');
+  case'swarm':return T3('Survive',t?`Wreck ${Math.ceil(t*.6)} enemies`:'Wreck a good number of enemies',t?`Wreck ${t} enemies`:'Wreck even more enemies');
+  case'hunt':return T3(t?`Wreck ${t-2} of the ${t} targets`:'Miss no more than 2 targets','Wreck every target','Wreck every target with 12 seconds left');
+  case'getaway':return T3('Finish both laps',hp?`Lose less than ${Math.ceil(hp*.45)} health`:'Lose less than half your health',hp?`Lose less than ${Math.ceil(hp*.2)} health`:'Lose less than a fifth of your health');
+  case'drift':return T3(...(t?[.35,.65,1].map(f=>`Score ${Math.ceil(t*f)} points`):['Reach a third of the target score','Reach two thirds of it','Reach the target score']));
+  case'outrun':return T3('Survive','Get caught only once','Never get caught');
+  case'trial':return T3(...(x.gold?[x.bronze,x.silver,x.gold].map(s=>`Best lap of ${fmt(s)} or less`):['Beat the slowest target lap','Beat the middle one','Beat the fastest one']));
+  default:return T3('Wreck the boss','Wreck it with 12 seconds left','Wreck it with 30 seconds left')}}
+const starCtx=e=>({type:e.type,diff:e.diff,target:e.target,gold:e.gold,silver:e.silver,bronze:e.bronze,hpMax:P?P.S.maxhp:0});
+function yourResult(e){const left=Math.max(0,Math.round(timer()));switch(e.type){case'sprint':case'brawl':return'you finished '+nth(place());case'knockout':return e.res.text.toLowerCase();case'swarm':return'you wrecked '+e.kills;case'hunt':return`you wrecked ${e.target-cars.filter(c=>c.role==='flee'&&!c.dead).length} with ${left} seconds left`;
+ case'getaway':return`you lost ${Math.round(P.taken)} health`;case'drift':return`you scored ${Math.round(e.pts)}`;case'outrun':return e.caught?`you were caught ${e.caught} time${e.caught>1?'s':''}`:'you were never caught';case'trial':return'your best lap was '+fmt(me.best);default:return e.bossDown?`you had ${left} seconds left`:'it got away'}}
+// stars undefined: just the rules. Otherwise ticks show which ones you earned.
+function starRows(rules,stars){const rows=[];rules.forEach((t,i)=>{const p=rows[rows.length-1];if(p&&p.t===t)p.n=i+1;else rows.push({t,n:i+1})});
+ return`<ul class="ladder">${rows.map(r=>`<li class="${stars===undefined?'':stars>=r.n?'got':'missed'}">${starsH(r.n)}<span>${r.t}</span>${stars===undefined?'':`<b>${stars>=r.n?'Yes':'Not this time'}</b>`}</li>`).join('')}</ul>`}

@@ -20,22 +20,24 @@ function tick(dt){
   if(c.human&&mode==='race')input(c);else drive(c,dt);step(c,dt);marks(c);smoke(c)}
  collide();
  if(mode==='race'||mode==='done')fight(dt);
- if(mode==='race'){E.t+=dt;if(E.def.tick)E.def.tick(dt)}
+ if(mode==='race'){E.t+=dt;E.log.t+=dt;E.log.dist+=Math.max(0,me.vf)*dt;if(E.def.tick)E.def.tick(dt)}
  if(mode==='done'&&(endT-=dt)<=0)eventOver()}
 
 // ───────────── Camera and drawing ─────────────
-const ct=new THREE.Vector3();let orbit=0,snap=true,showT=0,wasNear=false;
+const ct=new THREE.Vector3();let lift=0,orbit=0,snap=true,showT=0,wasNear=false;
 function draw(f,dt){
- for(const c of cars){if(c.dead){c.m.visible=false;continue}const m=c.m,u=m.userData;m.position.set(lerp(c.px,c.x,f),lerp(c.py,c.y,f),lerp(c.pz,c.z,f));m.rotation.y=c.pa+wrap(c.a-c.pa)*f;m.rotation.x=lerp(m.rotation.x,c.air?clamp(-c.vy*.03,-.35,.3):clamp(-Math.atan2(c.vy,Math.max(8,c.vf)),-.4,.4),.2);
+ for(const c of cars){if(c.dead){c.m.visible=false;continue}const m=c.m,u=m.userData;m.position.set(lerp(c.px,c.x,f),lerp(c.py,c.y,f),lerp(c.pz,c.z,f));const tf=c.tr?c.tr.f:0;m.position.y+=tf?.9*(1-Math.cos(tf)):0;m.rotation.y=c.pa+wrap(c.a-c.pa)*f+(c.tr?c.tr.a:0);u.rx=lerp(u.rx||0,c.air?clamp(-c.vy*.03,-.35,.3):clamp(-Math.atan2(c.vy,Math.max(8,c.vf)),-.4,.4),.2);m.rotation.x=u.rx-tf;
   u.b.rotation.z=lerp(u.b.rotation.z,clamp(-c.w*c.vf*.0022,-.13,.13),.15);u.fr.forEach(w=>w.rotation.y=-c.steer*.45);u.roll+=c.vf*dt/.5;u.spin.forEach(w=>w.rotation.x=u.roll);u.fl.visible=c.boost>0;if(c.boost>0)u.fl.scale.set(1,1,.7+Math.random()*.6);u.bs.visible=!c.air;u.tl.color.set(c.brk||c.hand?0xff3a22:0x9c1c14);if(u.bar){const q=performance.now()/140&1;u.bar.children[0].material.color.set(q?0xff2a2a:0x4a1010);u.bar.children[1].material.color.set(q?0x10204a:0x3a7aff)}m.visible=!(c.blink&&(c.blink*10&1))}
  if(!me)return;const t=me.m.position,port=cam.aspect<1,menu=mode==='menu';
  if(menu){if(!calm)orbit+=dt*(showT>0?.35:.05);showT-=dt;const near=showT>0,l=near?me.m.position:cars[Math.min(3,cars.length-1)].m.position,w=innerWidth,h=innerHeight,pn=document.querySelector('#ui .panel'),r0=pn?pn.getBoundingClientRect():null,side=uiOn==='side'&&w>820;
   cam.setViewOffset(w,h,side?-r0.width/2:0,r0&&!side&&uiOn!=='full'?clamp(h-r0.top,0,h*.66)/2:0,w,h);
   if(near){ct.set(l.x,l.y+.7,l.z);const r=port?17:15;cam.position.set(l.x+Math.sin(orbit)*r,l.y+(port?11:7),l.z+Math.cos(orbit)*r);cam.lookAt(ct)}
   else{const r=port?235:205;ct.lerp(l,snap||wasNear?1:.03);cam.position.set(ct.x*.5+Math.sin(orbit)*r*.62,port?165:122,ct.z*.5+Math.cos(orbit)*r*.62);cam.lookAt(ct.x*.7,0,ct.z*.7)}wasNear=near;snap=false}
- else{if(cam.view)cam.clearViewOffset();const sp=Math.hypot(me.vx,me.vz),fixed=save.view===0,yaw=fixed?Math.PI:me.a+(sp>6?wrap(Math.atan2(me.vx,me.vz)-me.a)*.6:0);camYaw=fixed?Math.PI:camYaw+wrap(yaw-camYaw)*(1-Math.exp(-dt*3.2));
+ else{if(cam.view)cam.clearViewOffset();const sp=Math.hypot(me.vx,me.vz),fixed=save.view===0,low=save.view===2,yaw=fixed?Math.PI:me.a+(sp>6?wrap(Math.atan2(me.vx,me.vz)-me.a)*.6:0);camYaw=fixed?Math.PI:camYaw+wrap(yaw-camYaw)*(1-Math.exp(-dt*(low?4.5:3.2)));
   // Fixed view: always looks the same way, tilted about 52 degrees down, and leads the car slightly
-  const tilt=fixed?.91:1.02,D=(port?78:62)+sp*(fixed?.3:.12)+(E.type==='outrun'||E.type==='boss'?8:0),h=D*Math.sin(tilt),b=D*Math.cos(tilt),ah=5+sp*.2,s=Math.sin(camYaw),k=Math.cos(camYaw);shake*=Math.exp(-dt*7);const q=calm?0:shake*1.1,lx=fixed?me.vx*(port?.18:.36):s*ah,lz=fixed?me.vz*.32+(port?4:0):k*ah,m=1-Math.exp(-dt*(fixed?4:9));
+  // it pulls back a little while you are in the air
+  lift=lerp(lift,me.air&&!me.dead?clamp(3+me.airT*9,0,12):0,1-Math.exp(-dt*4));
+  const tilt=low?.44:fixed?.91:1.02,D=((low?port?30:23:port?78:62)+sp*(low?.08:fixed?.3:.12)+(E.type==='outrun'||E.type==='boss'?low?3:8:0)+lift*(low?.4:1))*[.78,1,1.28][save.zoom],h=D*Math.sin(tilt),b=D*Math.cos(tilt),ah=low?9:5+sp*.2,s=Math.sin(camYaw),k=Math.cos(camYaw);shake*=Math.exp(-dt*7);const q=calm?0:shake*1.1,lx=fixed?me.vx*(port?.18:.36):s*ah,lz=fixed?me.vz*.32+(port?4:0):k*ah,m=1-Math.exp(-dt*(fixed?4:9));
   ct.x=lerp(ct.x,t.x+lx,m);ct.z=lerp(ct.z,t.z+lz,m);ct.y=lerp(ct.y,t.y,.08);if(snap||ct.distanceTo(t)>60)ct.set(t.x+lx,t.y,t.z+lz);
   cam.position.set(ct.x-s*b+(Math.random()-.5)*q,ct.y+h,ct.z-k*b+(Math.random()-.5)*q);cam.lookAt(ct.x,ct.y,ct.z);snap=false}
  const wide=menu&&showT<=0,fx=wide?0:t.x,fz=wide?0:t.z-(menu?0:14),big=wide?170:menu?24:66;if(sun.shadow.camera.right!==big){Object.assign(sun.shadow.camera,{left:-big,right:big,top:big,bottom:-big,far:wide?560:220});sun.shadow.camera.updateProjectionMatrix()}
@@ -43,5 +45,6 @@ function draw(f,dt){
  const n=W.dark;beam.intensity=n?1.7:0;if(n){const s=Math.sin(me.m.rotation.y),k=Math.cos(me.m.rotation.y);beam.position.set(t.x-s*1,t.y+4.5,t.z-k*1);beam.target.position.set(t.x+s*22,t.y,t.z+k*22)}
  drawFight(dt);world.userData.sea.position.y=calm?0:Math.sin(performance.now()/1400)*.12;puffStep(paused?0:dt);weather(paused?0:dt,ct.x,Math.max(0,ct.y),ct.z);R.render(scene,cam)}
 let last=0,acc=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(!paused){acc+=dt;while(acc>=DT){tick(DT);acc-=DT}}if(mode!=='menu')hud(dt);hum();music();draw(paused?1:acc/DT,dt)}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(mode==='race'&&!paused&&E.log){E.log.frames++;E.log.t2=(E.log.t2||0)+dt;if(dt>.034)E.log.slow++}padMenu(dt);if(!paused){acc+=dt*(mode==='race'&&me.air&&me.airT>.2&&!calm?.78:1); // big jumps play slightly slowed
+  while(acc>=DT){tick(DT);acc-=DT}}if(mode!=='menu')hud(dt);hum();music();draw(paused?1:acc/DT,dt)}
 backdrop();screens.home();addEventListener('gamepadconnected',()=>{lastIn='pad'});if(!window.__hold)requestAnimationFrame(frame);
