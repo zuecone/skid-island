@@ -162,3 +162,4 @@ kbd{display:inline-block;font:800 14px/1.2 Barlow,sans-serif;background:var(--in
 #ui .pick .item i{font-size:14px;font-weight:700;border-top:2px solid #10303a1f;padding-top:7px;margin-top:auto}#ui .pick .item span{margin-bottom:8px}#ui .pick .item.gun i{border-color:#ffffff2e}
 #ui .st .hpb:has(b) i{background:#3ecf8e}
 #ui .item small{background:color-mix(in srgb,var(--r) 68%,#10303a)}
+#bossbar{overflow:hidden}#bossbar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(34% - 1px),#fff4dc 0 calc(34% + 2px),transparent 0 calc(67% - 1px),#fff4dc 0 calc(67% + 2px),transparent 0)}#bossbar u{position:absolute;left:0;bottom:0;height:9px;background:#ff3f8a}

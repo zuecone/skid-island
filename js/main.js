@@ -8,7 +8,7 @@ function hud(dt){if(flashT>0&&(flashT-=dt)<=0)$('big').textContent='';hurtFlash=
  $('hp').firstElementChild.style.width=clamp(P.hp/P.S.maxhp*100,0,100)+'%';$('hp').lastElementChild.textContent=Math.ceil(P.hp)+(P.plate>0?' +'+Math.ceil(P.plate):'');$('hp').children[1].style.width=clamp(P.plate/Math.max(1,P.S.plate)*100,0,100)+'%';$('hp').className=P.hp<P.S.maxhp*.3?'low':'';
  $('kmh').textContent=Math.round(Math.max(0,me.vf)*4.6);const i=$('bar').firstElementChild;i.style.width=(me.boost>0?Math.min(1,me.boost/P.S.boostTime):me.charge)*100+'%';$('unit').textContent=me.boost>0?'Boosting':me.charge>.45?'Let go!':me.charge>.02?'Drifting':'km/h';i.style.background=me.boost>0?'#f2543d':me.charge>.45?'#ffc93c':'#fff';
  const sp=$('spw'),full=P.sp>=1;sp.style.setProperty('--v',P.sp*100+'%');sp.classList.toggle('full',full);$('pS').classList.toggle('full',full);sp.lastElementChild.textContent=full?(showPads?'Special ready':'Press E'):SPECIALS[carById(P.car).sp][0];
- if(boss)$('bossbar').firstElementChild.style.width=clamp(boss.hp/boss.maxhp*100,0,100)+'%';
+ if(boss){$('bossbar').firstElementChild.style.width=clamp(boss.hp/boss.maxhp*100,0,100)+'%';$('bossbar').lastElementChild.style.width=clamp(boss.sh/boss.sh0*100,0,100)+'%'}
  mapc.clearRect(0,0,224,224);mapc.drawImage(mb,0,0);for(const o of foes)if(o.type!=='dart')dot(o,5,'#f2543d');if(boss)for(const p of boss.pts)dot(p,10,'#c92a24');if(E.ro)dot(roadAt(E.rs),12,'#f59a23');for(const c of cars)if(c!==me&&!c.dead)dot(c,7,hex(c.role==='cop'?0x3f6bff:c.color));if(!me.dead)dot(me,11,hex(me.color))}
 
 // ───────────── One tick of the game, 60 times a second ─────────────

@@ -39,7 +39,7 @@ const lapText=()=>`Lap ${clamp(me.lap+1,1,E.laps)} of ${E.laps}`;
 
 function startEvent(spec,player,after){
  const def=EVENTS[spec.type];
- E={...spec,def,t:0,laps:def.laps||999,tw:spec.twist?{[spec.twist]:1}:{},kills:0,ramKills:0,scrap:0,drift:0,air:0,specials:0,after,over:false};E.depth=spec.depth||0;const h=E.heat=spec.heat||0,df=DIFF[E.diff=spec.diff===undefined?0:spec.diff];E.need=df.need;E.tricks=0;E.quick=spec.quick;
+ E={...spec,def,t:0,laps:def.laps||999,tw:spec.twist?{[spec.twist]:1}:{},kills:0,ramKills:0,scrap:0,drift:0,air:0,specials:0,after,over:false};E.depth=spec.depth||0;const h=E.heat=spec.heat||0,df=DIFF[E.diff=spec.diff===undefined?0:spec.diff];E.need=df.need;E.tricks=0;E.quick=spec.quick;E.arm=E.arm0=def.fight?ARM[spec.type]||0:0;
  E.foeHp=(1+E.depth*.2+Math.max(0,E.depth-4)*.1)*(h>=5?1.45:h>=1?1.15:1)*(spec.danger?1.2:1)*df.hp;E.foeDmg=(1+E.depth*.055)*(h>=9?1.45:h>=3?1.15:1)*(spec.danger?1.15:1)*df.dmg;E.bossRate=(1+E.depth*.035)*(.5+df.more*.5)*(h>=7?1.3:1);
  E.skill=spec.skill||Math.min(1.1,.84+df.skill+E.depth*.019+(h>=2?.035:0)+(h>=10?.02:0)+(spec.danger?.025:0));
  E.end=(ok,stars,text)=>{if(E.over)return;E.over=true;E.res={ok,stars,text,wreck:me.dead};mode='done';endT=ok?2.2:1.9;flash(ok?(stars===3?'Brilliant':'Done'):me.dead?'Wrecked':'Failed',2);sfx(ok?'good':'bad')};

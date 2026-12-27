@@ -36,6 +36,8 @@ The tests drive the real game with a stand-in player. They need Python, Playwrig
     python3 tests/runs.py 5                                  # whole runs from start to finish
     python3 tests/jumps.py                                   # ramps, tricks and landings
     python3 tests/aim.py                                     # compares ways of aiming, and weapon strength
+    python3 tests/boss.py                                    # how long boss fights last
+    python3 tests/patches.py                                 # oil and warning circles stay on the road
     python3 tests/hover.py                                   # buttons stay readable when pointed at
     python3 tests/clicks.py                                  # the menus, as a new player
     python3 tests/layout.py                                  # menus fit at every window size

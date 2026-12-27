@@ -20,3 +20,18 @@ const rain=new THREE.LineSegments(dg,new THREE.LineBasicMaterial({color:0xd4ecf5
 const flakes=new THREE.Points(fg,new THREE.PointsMaterial({color:0xffffff,size:.55}));rain.frustumCulled=flakes.frustumCulled=false;scene.add(rain,flakes);
 function weather(dt,cx,cy,cz){const r=W.id===1,s=W.id===2;rain.visible=r;flakes.visible=s;if(!r&&!s)return;const m=(v,c)=>((v-c+55)%110+110)%110-55+c;
  drops.forEach((d,i)=>{d[1]-=dt*(r?62:9);if(s)d[0]+=Math.sin(d[1]+i)*dt*2;if(d[1]<0)d[1]+=40;const x=m(d[0],cx),z=m(d[2],cz),y=cy+d[1];if(r)dp.set([x,y,z,x+.25,y+1.7,z],i*6);else fp.set([x,y,z],i*3)});(r?dg:fg).attributes.position.needsUpdate=true}
+
+// ───────────── Patches on the road ─────────────
+// Oil, warning circles and mine glows follow the slope and bends of the road, and stop at its edges.
+const RIM=26,patchMax=9000,patchG=new THREE.BufferGeometry(),patchP=new Float32Array(patchMax*3),patchC=new Float32Array(patchMax*4);
+patchG.setAttribute('position',new THREE.BufferAttribute(patchP,3).setUsage(THREE.DynamicDrawUsage));patchG.setAttribute('color',new THREE.BufferAttribute(patchC,4).setUsage(THREE.DynamicDrawUsage));
+const patchM=new THREE.Mesh(patchG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));patchM.frustumCulled=false;patchM.renderOrder=1;scene.add(patchM);
+let patchN=0;const patchCol=new THREE.Color();
+// The outline of a round patch, worked out once: a point in the middle and points around it, all on the road
+function patchShape(z,r,wobble){if(z.rim&&z.rimT===T)return z.rim;let k=0,b=1e9;for(let i=0;i<T.n;i++){const d=(T.P[i].x-z.x)**2+(T.P[i].z-z.z)**2+(T.H[i]-z.y)**2*4;if(d<b){b=d;k=i}}
+ const D=T.D[k],dx=z.x-T.P[k].x,dz=z.z-T.P[k].z,s0=k+(dx*D[0]+dz*D[1])/2,d0=-dx*D[1]+dz*D[0],edge=ROAD-.15,at=(u,v)=>{let s=s0+u/2;const p0=roadAt(s,clamp(d0+v,-edge,edge));return T.ty[p0.k]==='g'||T.ty[(p0.k+1)%T.n]==='g'?roadAt(s0,clamp(d0,-edge,edge)):p0};
+ const c=at(0,0),l=[c.x,c.y,c.z],ph=z.x*3.1+z.z*1.7;for(let i=0;i<RIM;i++){const a=i/RIM*Math.PI*2,q=r*(wobble?1+.13*Math.sin(a*3+ph)+.09*Math.sin(a*5-ph*2):1),p=at(Math.cos(a)*q,Math.sin(a)*q);l.push(p.x,p.y,p.z)}z.rimT=T;return z.rim=l}
+function patchV(l,i,f,up,A){const j=patchN*3,c=patchN*4;for(let q=0;q<3;q++)patchP[j+q]=l[q]+(l[i*3+q]-l[q])*f;patchP[j+1]+=up;patchC[c]=patchCol.r;patchC[c+1]=patchCol.g;patchC[c+2]=patchCol.b;patchC[c+3]=A;patchN++}
+// from and to are parts of the full size: 0 to 1 fills it, .86 to 1 draws a ring
+function patch(l,from,to,col,A,up){if(patchN+RIM*6>patchMax||to<=0)return;patchCol.set(col);for(let i=0;i<RIM;i++){const a=i+1,b=(i+1)%RIM+1;patchV(l,a,from,up,A);patchV(l,a,to,up,A);patchV(l,b,to,up,A);if(from>0){patchV(l,a,from,up,A);patchV(l,b,to,up,A);patchV(l,b,from,up,A)}}}
+function patchEnd(){patchG.setDrawRange(0,patchN);patchG.attributes.position.needsUpdate=true;patchG.attributes.color.needsUpdate=true;patchN=0}

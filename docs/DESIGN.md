@@ -99,3 +99,6 @@ Balance changes come from play data or from a player saying what they felt, neve
 | 2026-12-27 | Weapons are bought and upgraded for good in the Armoury, with three legendary ones | Reviewers call upgrades the main hook of Death Rally, and praise the permanent shop in Carmageddon: Rogue Shift |
 | 2026-12-27 | Armour is its own bar | Health, armour and weapons should each grow in a way you can see |
 | 2026-12-27 | Weapon cards are dark, not white | An exception to the white cards rule, so weapons feel special |
+| 2026-12-27 | Bosses have twice the health and raise a shield twice, which only charged shots, boosts and specials break | Play data: Henry beat The Night Freight in 16 seconds with no drift and no boost, by following and shooting. That broke pillar 1. Target: 40 to 60 seconds |
+| 2026-12-27 | Weapons go live a few seconds after the start, or at your first drift boost | Henry felt shooting began too early on the grid. The start is now a race to drift first |
+| 2026-12-27 | Anything lying on the road follows its slope and stops at its edge | Oil was cut off on hills and hung over the side |

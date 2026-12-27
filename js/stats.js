@@ -8,13 +8,13 @@ const keepLog=()=>{if(log.length>700)log=log.slice(-700);try{localStorage.setIte
 function note(o){if(save.stats===false||sim||window.__hold&&!window.__log)return;const at=Date.now();log.push({id:at.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(at).toISOString(),build:BUILD,...o});keepLog();syncLog()}
 async function syncLog(){if(!logDb||logBusy)return;logBusy=true;try{for(;;){const o=log.find(x=>!x.sent);if(!o)break;const{sent,...body}=o;await logDb.doc('plays/'+o.id).set(body);o.sent=1;keepLog()}}catch(e){/* not allowed or offline: the record stays here and is tried again later */}logBusy=false}
 if(window.claude&&window.claude.use)window.claude.use('db').then(d=>{logDb=d;syncLog()}).catch(()=>{});
-const newLog=()=>({in:{},out:{},last:'',jumps:0,bad:0,boosts:0,walls:0,falls:0,tips:[],t:0,frames:0,slow:0,dist:0,locks:0,lockT:0,aimT:0,plate:0,hp0:P?Math.round(P.hp):0});
+const newLog=()=>({in:{},out:{},last:'',jumps:0,bad:0,boosts:0,walls:0,falls:0,tips:[],t:0,frames:0,slow:0,dist:0,shield:0,armedAt:0,locks:0,lockT:0,aimT:0,plate:0,hp0:P?Math.round(P.hp):0});
 let by=''; // which weapon is doing the damage right now
 const addTo=(o,k,n)=>{o[k]=(o[k]||0)+n};
 const trackTag=()=>T.def.gen?'gen:'+T.def.look+':'+T.def.gen:T.def.id;
 function noteEvent(end){const L=E.log;note({kind:'event',run:run&&E.after===afterEvent?run.id||'':'',mode:E.quick?'quick':run&&run.daily?'daily':'run',type:E.type,boss:E.boss||'',track:trackTag(),wx:W.id,twist:E.twist||'',danger:!!E.danger,stage:E.depth,diff:E.diff,heat:E.heat,car:P.car,carLevel:carLevel(P.car),level:meta.level,
  guns:Object.fromEntries(P.guns.map(g=>[g.id,g.l+(g.evo?10:0)])),parts:{...P.parts},result:end,stars:E.res?E.res.stars:0,text:E.res?E.res.text:'',secs:r1(L.t),hpStart:L.hp0,hpEnd:Math.round(P.hp),hpMax:P.S.maxhp,hurtBy:tidy(L.in),lastHit:L.last,damageBy:tidy(L.out),kills:E.kills,ramKills:E.ramKills,specials:E.specials,scrap:Math.round(E.scrap),
- aimed:Math.round(L.aimT/Math.max(1,L.t)*100),lockedPct:Math.round(L.lockT/Math.max(1,L.t)*100),locks:L.locks,plateMax:P.S.plate,plateUsed:Math.round(L.plate),marks:Object.fromEntries(P.guns.map(g=>[g.id,gunMark(g.id)])),
+ aimed:Math.round(L.aimT/Math.max(1,L.t)*100),lockedPct:Math.round(L.lockT/Math.max(1,L.t)*100),locks:L.locks,armedAt:L.armedAt,shieldSecs:r1(L.shield),plateMax:P.S.plate,plateUsed:Math.round(L.plate),marks:Object.fromEntries(P.guns.map(g=>[g.id,gunMark(g.id)])),
  drift:r1(E.drift),boosts:L.boosts,jumps:L.jumps,tricks:E.tricks,badLandings:L.bad,air:r1(E.air),walls:L.walls,falls:L.falls,avgSpeed:Math.round(L.dist/Math.max(1,L.t)*4.6),bestLap:me&&me.best?r1(me.best):0,tips:L.tips,fps:Math.round(L.frames/Math.max(.1,L.t2||.1)),slowFrames:Math.round(L.slow/Math.max(1,L.frames)*100),input:lastIn,view:save.view,screen:innerWidth+'x'+innerHeight})}
 const itemTag=i=>i.k==='gun'?'gun:'+i.id+(i.evo?'+':''):'part:'+i.id;
 
