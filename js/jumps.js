@@ -26,5 +26,5 @@ function trickStep(c,dt){const t=c.tr;if(!t||mode!=='race'||c.st===undefined)ret
 function landTrick(c){const t=c.tr;c.tr=null;if(!t||mode!=='race')return;
  const off=v=>Math.abs(v-Math.round(v/TURN)*TURN),spins=Math.abs(Math.round(t.a/TURN)),flips=Math.abs(Math.round(t.f/TURN)),n=spins+flips*1.5;
  if(off(t.a)>.95||off(t.f)>.95){flash('Bad landing',1);E.log.bad++;c.spinT=.45;c.vx*=.7;c.vz*=.7;hurtMe(4,'fall');return}
- if(n){const words=[flips?['','Backflip','Double flip','Triple flip'][Math.min(3,flips)]:'',spins?spins*360:''].filter(Boolean).join(' + ');c.boost=Math.min(2.4,Math.max(0,c.boost)+.55*n);P.sp=Math.min(1,P.sp+.16*n);E.scrap+=3*n;E.tricks+=spins+flips;if(E.type==='drift')E.pts+=350*n;flash(words+'!',1.1);sfx('good');learn('trick');onBoost()}
+ if(n){const words=[flips?['','Backflip','Double flip','Triple flip'][Math.min(3,flips)]:'',spins?spins*360:''].filter(Boolean).join(' + ');c.boost=Math.min(2.4,Math.max(0,c.boost)+.55*n);P.sp=Math.min(1,P.sp+.16*n);E.scrap+=3*n;E.tricks+=spins+flips;if(E.type==='drift')E.pts+=350*n;flash(words+'!',1.1);sfx('trick');learn('trick');onBoost()}
  else if(c.airT>.55)c.boost=Math.max(c.boost,.35)}

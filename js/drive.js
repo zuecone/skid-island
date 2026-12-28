@@ -69,8 +69,8 @@ function step(c,dt){
  if(T.ty[c.k]!=='g'){const lim=T.W[c.k]-1.05,e=Math.abs(c.d)-lim;if(e>0){ // walls: slide along them, lose a little speed
   const sg=Math.sign(c.d),rx=-T.D[c.k][1]*sg,rz=T.D[c.k][0]*sg,vn=c.vx*rx+c.vz*rz;c.x-=rx*e;c.z-=rz*e;c.d=lim*sg;if(vn>0){const f=1-Math.min(.22,vn*.011);c.vx=(c.vx-rx*vn*1.2)*f;c.vz=(c.vz-rz*vn*1.2)*f;if(vn>6)puffAt(c,2,0xffd27a);if(c.human&&!sim){if(vn>2)bump(vn);if(vn>16&&P)hurtMe((vn-16)*(E&&E.def.fight?.3:.18),'wall')}}}}
  const gy=groundY(c),grav=Q.gravity*(LOOKS[T.def.look].gravity||1)*(tw.floaty?.5:1);
- if(c.air){c.airT+=dt;c.vy-=Math.max(grav,9)*dt;c.y+=c.vy*dt;trickStep(c,dt);if(gy>c.y+2.8){fell(c);return}if(c.y<=gy){c.y=gy;if(c.vy<-6){puffAt(c,5);if(c.human&&!sim){bump(6);landed(c)}}if(c.human&&!sim)landTrick(c);c.air=false;c.airT=0;c.vy=0}}
- else{const rise=gy<-50?-999:(gy-c.y)/dt;if(gy<c.y-.25&&c.vy>-8||rise<c.vy-14){c.air=true;c.vy=Math.max(c.vy,0);takeoff(c);c.y+=c.vy*dt}else{c.vy=lerp(c.vy,clamp(rise,-12,15),.5);c.y=gy}}
+ if(c.air){c.airT+=dt;c.vy-=Math.max(grav,9)*dt;c.y+=c.vy*dt;trickStep(c,dt);if(gy>c.y+2.8){fell(c);return}if(c.y<=gy){c.y=gy;if(c.vy<-6){puffAt(c,5);if(c.human&&!sim){bump(6);landed(c)}}if(c.human&&!sim){sfx('land',null,-c.vy);landTrick(c)}c.air=false;c.airT=0;c.vy=0}}
+ else{const rise=gy<-50?-999:(gy-c.y)/dt;if(gy<c.y-.25&&c.vy>-8||rise<c.vy-14){c.air=true;c.vy=Math.max(c.vy,0);if(c.human&&c.vy>4)sfx('jump');takeoff(c);c.y+=c.vy*dt}else{c.vy=lerp(c.vy,clamp(rise,-12,15),.5);c.y=gy}}
  if(Math.abs(c.d)>24||c.y<T.H[c.k]-8)fell(c)
 }
 function fell(c){respawn(c);if(c.human&&!sim&&P)hurtMe(8,'fall')}

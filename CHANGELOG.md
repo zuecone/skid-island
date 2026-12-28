@@ -6,7 +6,8 @@ To play or bring back an old version: `sh tools/version.sh 0.12.0` puts a full c
 
 | Version | Commit | What changed |
 | --- | --- | --- |
-| 0.18.0 | latest | Bosses rebuilt: three lanes, marked attacks in a fixed order, openings, a move chart and practice. New tracers, hits and fireballs |
+| 0.19.0 | latest | New sound: a song for every theme and boss that follows the tension, about 50 new effects, a warning sound for each boss move, engines with gears, volume settings and a Sound room. Waves that roll in and splash. Frame rate counter and a guard that aims for 60. Fixed: jumps over another road on Corkscrew and Spaghetti Junction, houses inside grandstands |
+| 0.18.0 | `2998554` | Bosses rebuilt: three lanes, marked attacks in a fixed order, openings, a move chart and practice. New tracers, hits and fireballs |
 | 0.17.0 | `453c155` | Menus fit the screen: compact garage, tabs for the pit stop and Quick race, long lists in pages, main button always in view. Thunder Bowl has an infield. No traffic in Knockout, and traffic is grey. The Armoury and Workshop lead back to Run over |
 | 0.16.0 | `4f4e150` | Road pieces, eight tracks, three themes, moving pictures for events, road signs and calls, live stars, version numbers. Fixed: city tracks left pictures in memory |
 | 0.15.0 | `a65bdd4` | Health and armour that grow, new paint finishes, clear garage view |

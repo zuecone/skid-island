@@ -43,21 +43,21 @@ const rad=o=>o===boss?0:o.r||1.7;
 function touching(o,p,r){if(o===boss)return boss.pts.some(q=>dist2(q,p)<(q.r+r)**2);return dist2(o,p)<(rad(o)+r)**2}
 function near(p,range,skip){let b=range*range,t=null;eachFoe(o=>{if(skip&&skip.includes(o))return;const q=aimAt(o),d=dist2(q,p);if(d<b){b=d;t=o}});return t}
 const charged=()=>me.charge>.45||P.over>0;
-function raiseShield(b){b.gates.shift();b.sh=b.sh0=b.maxhp*SHIELD.size;b.shT=SHIELD.max;flash('Shield up',1.2);sfx('lock');sfx('big');const p=b.pts[0];for(let i=0;i<8;i++)gems.push({x:p.x+(Math.random()-.5)*4,y:me.y+2,z:p.z+(Math.random()-.5)*4,vx:(Math.random()-.5)*14,vz:(Math.random()-.5)*14,t:14})}
-function dropShield(b){b.sh=0;flash('Shield down',1);sfx('crunch');const p=aimAt(b);burst(p,22,0xff3f8a,.8);hitStop(.08)}
+function raiseShield(b){b.gates.shift();b.sh=b.sh0=b.maxhp*SHIELD.size;b.shT=SHIELD.max;flash('Shield up',1.2);sfx('shieldup');const p=b.pts[0];for(let i=0;i<8;i++)gems.push({x:p.x+(Math.random()-.5)*4,y:me.y+2,z:p.z+(Math.random()-.5)*4,vx:(Math.random()-.5)*14,vz:(Math.random()-.5)*14,t:14})}
+function dropShield(b){b.sh=0;flash('Shield down',1);sfx('shielddown');const p=aimAt(b);burst(p,22,0xff3f8a,.8);hitStop(.08)}
 function hurt(o,d,src){if(o.hp<=0||o.dead||(o.blink>0&&o!==boss))return;const S=P.S;if(src!=='foe'){d*=S.dmg*(P.hp<P.S.maxhp*.4?1+S.rage:1);const lk=locked()&&o===aim.t;if(lk)d*=AIM.dmg;const cr=Math.random()<S.crit;if(cr)d*=2;if(E.tw.fragile)d*=2;const cold=o===boss&&boss.sh>0&&!charged()&&by!=='special'&&src!=='ram';if(!sim)tally(o,cold?d*SHIELD.cold:d,(lk||cr)&&!cold)}
  if(o===boss&&src!=='foe')d*=boss.open>0?BOSS.hard:boss.seen?BOSS.soft:BOSS.first;
  if(o===boss&&src!=='foe'){const b=boss,g=b.maxhp*(b.gates[0]||0);if(b.sh>0){const hot=charged()||src==='ram'&&me.boost>0||by==='special';b.sh-=d*(hot?1:SHIELD.cold);b.hit=hot?.12:.03;if(b.sh<=0)dropShield(b);return}if(b.gates.length&&b.hp-d<=g){d=Math.max(0,b.hp-g);raiseShield(b)}}
  if(src!=='foe')addTo(E.log.out,by||(src==='ram'?'ram':'parts'),Math.min(d,Math.max(0,o.hp)));o.hp-=d;o.hit=.12;if(o.hp<=0)wreck(o,src)}
-function wreck(o,src){const p=aimAt(o);if(src!=='foe'){burst(p,o===boss?40:o.maxhp>50?16:7,o.m?o.color:o===boss?0xf2543d:LOOKS[T.def.look].foes[1],o===boss?1.3:o.maxhp>50?.8:.45);if(o===boss)hitStop(.22);else if(o.maxhp>50)hitStop(.07);sfx(o.maxhp>50?'crunch':'pop')}boom(p,o===boss?9:o.maxhp>90?4:2.2,o===boss?40:0);if(src!=='foe'){E.kills++;P.sp=Math.min(1,P.sp+.035*P.S.spRate);if(P.S.vamp)heal(P.S.vamp);if(src==='ram')E.ramKills++}
+function wreck(o,src){const p=aimAt(o);if(src!=='foe'){burst(p,o===boss?40:o.maxhp>50?16:7,o.m?o.color:o===boss?0xf2543d:LOOKS[T.def.look].foes[1],o===boss?1.3:o.maxhp>50?.8:.45);if(o===boss)hitStop(.22);else if(o.maxhp>50)hitStop(.07);sfx(o===boss?'bossdead':o.maxhp>50?'crunch':'pop',p)}boom(p,o===boss?9:o.maxhp>90?4:2.2,o===boss?40:0);if(src!=='foe'){E.kills++;P.sp=Math.min(1,P.sp+.035*P.S.spRate);if(P.S.vamp)heal(P.S.vamp);if(src==='ram')E.ramKills++}
  const n=o===boss?26:o.m?5:FOES[o.type].scrap;for(let i=0;i<n;i++)gems.push({x:p.x+(Math.random()-.5)*4,y:Math.min(p.y,me.y+2)+1,z:p.z+(Math.random()-.5)*4,vx:(Math.random()-.5)*14,vz:(Math.random()-.5)*14,t:14});
  if(o.m){o.dead=true;o.deadT=E.def.rivalsBack?3.5:0;o.m.visible=false;if(E.onWreck)E.onWreck(o,src)}
  if(o===boss)E.bossDown=true}
-function boom(p,r,extra){sfx('boom');if(dist2(p,me)<1600)shake=Math.min(1,shake+r*.05);fireball(p,r);for(let i=0;i<2+r+(extra||0)*.5;i++){const a=Math.random()*6.28,v=Math.random()*r*4;puff(p.x,p.y+1,p.z,Math.cos(a)*v,Math.sin(a)*v,.6+Math.random()*r*.4,[0xff9a3c,0xffd23c,0x555555,0xff5a2c][Math.random()*4|0])}zones.push({k:'ring',x:p.x,y:p.y+.4,z:p.z,r:0,max:r*1.5,v:r*6,t:.25,col:0xfff0b0})}
+function boom(p,r,extra){sfx('boom',p);if(dist2(p,me)<1600)shake=Math.min(1,shake+r*.05);fireball(p,r);for(let i=0;i<2+r+(extra||0)*.5;i++){const a=Math.random()*6.28,v=Math.random()*r*4;puff(p.x,p.y+1,p.z,Math.cos(a)*v,Math.sin(a)*v,.6+Math.random()*r*.4,[0xff9a3c,0xffd23c,0x555555,0xff5a2c][Math.random()*4|0])}zones.push({k:'ring',x:p.x,y:p.y+.4,z:p.z,r:0,max:r*1.5,v:r*6,t:.25,col:0xfff0b0})}
 function blast(p,r,d,team){r*=team?1:P.S.splash;boom(p,r*.6);if(team){if(dist2(me,p)<(r+1)**2)hurtMe(d,'blast')}else eachFoe(o=>{if(touching(o,p,r))hurt(o,d,'blast')})}
 function heal(n){P.hp=Math.min(P.S.maxhp,P.hp+n)}
 function hurtMe(d,kind){if(mode!=='race'||P.shield>0||P.ramT>0||me.blink>0||me.dead)return;const c=kind==='touch';if(c&&(P.safe>0||(P.S.ghost&&me.boost>0)))return;if(c)P.safe=.35;
- d*=P.S.armour*(kind==='wall'||kind==='fall'?1:E.foeDmg)*(E.tw.fragile?2:1);addTo(E.log.in,kind,Math.min(d,Math.max(0,P.hp)));E.log.last=kind;if(kind==='wall')E.log.walls++;if(kind==='fall')E.log.falls++;if(P.plate>0){const k=Math.min(P.plate,d);P.plate-=k;d-=k;E.log.plate+=k;if(P.plate<=0){flash('Armour gone',.9);sfx('crunch')}}P.hp-=d;P.taken+=d;me.hit=.15;hurtFlash=1;sfx('hurt');
+ d*=P.S.armour*(kind==='wall'||kind==='fall'?1:E.foeDmg)*(E.tw.fragile?2:1);addTo(E.log.in,kind,Math.min(d,Math.max(0,P.hp)));E.log.last=kind;if(kind==='wall')E.log.walls++;if(kind==='fall')E.log.falls++;if(P.plate>0){const k=Math.min(P.plate,d);P.plate-=k;d-=k;E.log.plate+=k;if(P.plate<=0){flash('Armour gone',.9);sfx('lost')}}P.hp-=d;P.taken+=d;me.hit=.15;hurtFlash=1;sfx('hurt');
  if(P.hp<=0){if(P.S.revive>0){P.S.revive--;P.used=(P.used||0)+1;P.hp=P.S.maxhp*.5;P.shield=2.5;flash('Spare car',1.6);boom(me,4)}else{P.hp=0;me.dead=true;me.m.visible=false;boom(me,5);E.end(false,0,'Your car was wrecked')}}}
 let hurtFlash=0;
 function rammed(o,v,front){ // you touched another car: v is how hard, front how squarely with your nose
@@ -86,7 +86,7 @@ const FIRE={
 function rayStep(g,dt){if(aim.ray<=0)return;aim.ray-=dt;let want=me.a;if(aim.t){const q=aimAt(aim.t);want=Math.atan2(q.x-me.x,q.z-me.z)}aim.rayA=aim.ray>1.3?want:aim.rayA+wrap(want-aim.rayA)*Math.min(1,dt*9);const l=WEAPONS.ray.range*P.S.range,s=Math.sin(aim.rayA),k=Math.cos(aim.rayA),w=g.evo?2.6:1.5;g.kick=.5;beamT=.05;beamM.scale.set(w*(.85+Math.random()*.3),1.6,l);if(!calm)shake=Math.max(shake,.16);
  if((aim.rayTick-=dt)>0)return;aim.rayTick=.09;eachFoe(o=>{for(const q of o===boss?boss.pts:[o]){const dx=q.x-me.x,dz=q.z-me.z,f=dx*s+dz*k,r=Math.abs(-dx*k+dz*s);if(f>0&&f<l&&r<w+(q.r||rad(o))&&Math.abs(q.y-me.y)<7){hurt(o,WEAPONS.ray.dmg*gunPow(g));if(!sim)sparks(q.x,q.y+1,q.z,s*40,k*40,2,0xfff0a0);break}}})}
 function zap(a,b){for(let i=0;i<4&&bolts.length<BN;i++){const f=i/4,g=(i+1)/4,j=(x,k)=>x+(k===0||k===1?0:(Math.random()-.5)*2.4);bolts.push({t:.13,p:[j(lerp(a.x,b.x,f),f),lerp(a.y,b.y+1,f),j(lerp(a.z,b.z,f),f),j(lerp(a.x,b.x,g),g),lerp(a.y,b.y+1,g),j(lerp(a.z,b.z,g),g)]})}}
-function goLive(){E.arm=0;E.log.armedAt=Math.round(E.t*10)/10;if(E.arm0>2){flash('Weapons live',.9);sfx('lock')}}
+function goLive(){E.arm=0;E.log.armedAt=Math.round(E.t*10)/10;if(E.arm0>2){flash('Weapons live',.9);sfx('live')}}
 function guns(dt){if(E.arm>0){if((E.arm-=dt)<=0)goLive();else return}aimStep(dt);if(boss&&boss.sh>0){E.log.shield+=dt;if((boss.shT-=dt)<=0)dropShield(boss)}const S=P.S,hot=me.charge>.45||P.over>0;P.over=Math.max(0,P.over-dt);const rate=S.rate*(hot?1+S.over:1);
  for(const g of P.guns){const d=WEAPONS[g.id];
   by=g.id;if(g.id==='saw'){P.saw+=dt*4.2;const n=1+g.l+(g.evo?3:0),R=4.3+(g.evo?1.4:0);for(let i=0;i<n;i++){const a=P.saw+i/n*Math.PI*2,p={x:me.x+Math.sin(a)*R,y:me.y+.8,z:me.z+Math.cos(a)*R};pl.blade.put(p.x,p.y,p.z,0,P.saw*5,0,1,1,1,g.evo?0xffd23c:0xe3e8eb);eachFoe(o=>{if(touching(o,p,1)&&!(o.sawT>time)){o.sawT=time+.32/rate;hurt(o,d.dmg*gunPow(g))}})}continue}
@@ -125,7 +125,7 @@ function shotStep(dt){const S=P.S;for(const s of shots){s.t-=dt;
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
   if(s.team){if(!me.dead&&dist2(s,{x:me.x,y:me.y+.7,z:me.z})<(s.r+1.25*S.size)**2){hurtMe(s.dmg,'shot');s.t=0}
    if(s.by&&s.t>0)for(const c of cars)if(c!==s.by&&!c.human&&!c.dead&&c.foe&&dist2(s,c)<5){c.hp-=s.dmg*1.6;c.hit=.12;if(c.hp<=0)wreck(c,'foe');s.t=0;break}}
-  else{by=s.w||'';eachFoe(o=>{if(s.t<=0||s.hits.includes(o))return;if(touching(o,s,s.r)){if(s.push){shove(o,s.vx,s.vz,s.push);if(s.push>20&&o.m)o.spinT=1.1}if(!sim)sparks(s.x,s.y,s.z,s.vx,s.vz,s.k==='shell'?12:3,0xffe27a);if(s.blast){if(s.k==='shell')hitStop(.05);blast(s,s.blast,s.dmg);s.t=0;return}hurt(o,s.dmg);sfx('hit');s.hits.push(o);if(s.pierce--<=0)s.t=0}});by=''}}
+  else{by=s.w||'';eachFoe(o=>{if(s.t<=0||s.hits.includes(o))return;if(touching(o,s,s.r)){if(s.push){shove(o,s.vx,s.vz,s.push);if(s.push>20&&o.m)o.spinT=1.1}if(!sim)sparks(s.x,s.y,s.z,s.vx,s.vz,s.k==='shell'?12:3,0xffe27a);if(s.blast){if(s.k==='shell')hitStop(.05);blast(s,s.blast,s.dmg);s.t=0;return}hurt(o,s.dmg);sfx('hit',s);s.hits.push(o);if(s.pierce--<=0)s.t=0}});by=''}}
  for(const s of shots)if(s.t<=0&&s.blast&&!s.hits.length&&!s.gone){s.gone=1}
  shots=shots.filter(s=>s.t>0);if(shots.length>420)shots.splice(0,shots.length-420)}
 function zoneStep(dt){for(const z of zones){by=z.w||'';
@@ -173,7 +173,7 @@ const BOSSES={
    const up=b.beat?1-b.beat.t/b.beat.t0:0,both=b.beat&&b.beat.kind!=='lane';b.claws.forEach((c,i)=>{const on=b.beat&&(both||b.beat.lanes[i?0:2]==='X'||b.beat.lanes[1]==='X');c.rotation.x=lerp(c.rotation.x,on?-1.7*up:b.open>0?.5:b.hitT>0?.55:Math.sin(b.ph*3+i)*.18,Math.min(1,dt*(b.hitT>0?30:12)))});
    touchBoss(b)}}};
 function touchBoss(b){for(const q of b.pts)if(dist2(q,me)<(q.r+1.3)**2){hurtMe(13,'touch');hurt(b,(10+Math.abs(me.vf)*.4)*P.S.ram*(P.ramT>0?4:1)*.34,'ram');me.vx*=.985;me.vz*=.985;break}}
-function addBoss(type){bz=[];bmKey='';const d=BOSSES[type],b=boss={type,g:new THREE.Group(),hp:1,maxhp:1,s:absS(me)+24,v:20,ph:0,wait:ARM.boss,beat:null,at:0,phase:0,open:0,hitT:0,off:0,gap:24,trail:[],gates:[...SHIELD.at],sh:0,sh0:1,n:0,rate:E.bossRate,hit:0,pts:[]};d.make(b);b.hp=b.maxhp=d.hp*E.foeHp*(.9+E.depth*.2);scene.add(b.g);sim=true;d.step(b,0);sim=false;return b}
+function addBoss(type){sfx('bossin');bz=[];bmKey='';const d=BOSSES[type],b=boss={type,g:new THREE.Group(),hp:1,maxhp:1,s:absS(me)+24,v:20,ph:0,wait:ARM.boss,beat:null,at:0,phase:0,open:0,hitT:0,off:0,gap:24,trail:[],gates:[...SHIELD.at],sh:0,sh0:1,n:0,rate:E.bossRate,hit:0,pts:[]};d.make(b);b.hp=b.maxhp=d.hp*E.foeHp*(.9+E.depth*.2);scene.add(b.g);sim=true;d.step(b,0);sim=false;return b}
 
 // ───────────── Drawing the fight ─────────────
 function drawFight(dt){const on=E&&P&&mode!=='menu';if(on){const spin=performance.now()/200;

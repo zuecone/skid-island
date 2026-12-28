@@ -26,7 +26,7 @@ function edges(){const l=[];if(mode==='race'&&E&&E.def.fight&&!me.dead&&!paused)
 const DT=1/60;
 function tick(dt){
  if(mode==='brief')return;
- if(mode==='count'){const o=Math.ceil(count);count-=dt;const n=Math.ceil(count);if(n!==o&&n>0&&n<4){flash(n,1.1);beep(330,.18)}if(count<=0){mode='race';flash('Go',.9);beep(660,.5);if(P.S.nitroStart)me.boost=1.6;if(E.def.begin)E.def.begin()}else{for(const c of cars){c.px=c.x;c.pz=c.z;c.pa=c.a;c.py=c.y}return}}
+ if(mode==='count'){const o=Math.ceil(count);count-=dt;const n=Math.ceil(count);if(n!==o&&n>0&&n<4){flash(n,1.1);sfx('count',null,n)}if(count<=0){mode='race';flash('Go',.9);sfx('go');if(P.S.nitroStart)me.boost=1.6;if(E.def.begin)E.def.begin()}else{for(const c of cars){c.px=c.x;c.pz=c.z;c.pa=c.a;c.py=c.y}return}}
  time+=dt;hazStep(dt);for(const c of cars){if(c.dead){if(c.deadT>0&&(c.deadT-=dt)<=0&&mode==='race'){c.dead=false;c.hp=c.maxhp;c.m.visible=true;if(c.role==='cop'){const p=roadAt(absS(me)-16);c.k=p.k;c.lap=Math.floor((absS(me)-16)/T.n)}respawn(c)}continue}
   if(c.human&&mode==='race')input(c);else drive(c,dt);step(c,dt);marks(c);smoke(c)}
  collide();
@@ -55,8 +55,8 @@ function draw(f,dt){wearGuns();
  const wide=menu&&showT<=0,fx=wide?0:t.x,fz=wide?0:t.z-(menu?0:14),big=wide?170:menu?24:66*Math.max(1,ZOOM[save.zoom]);if(sun.shadow.camera.right!==big){Object.assign(sun.shadow.camera,{left:-big,right:big,top:big,bottom:-big,far:wide?560:220});sun.shadow.camera.updateProjectionMatrix()}
  const sd=wide?230:85,fy=wide?0:t.y;sun.target.position.set(fx,fy,fz);{const d=sun.userData.dir||[.55,1,.35];sun.position.set(fx+sd*d[0],fy+sd,fz+sd*d[2])}const tr=world.userData.train;if(tr)tr.position.x=trainX(clock());
  const n=W.dark;beam.intensity=n?1.7:0;if(n){const s=Math.sin(me.m.rotation.y),k=Math.cos(me.m.rotation.y);beam.position.set(t.x-s*1,t.y+4.5,t.z-k*1);beam.target.position.set(t.x+s*22,t.y,t.z+k*22)}
- drawFight(dt);if(GFX&&world.userData.sea.material.bumpMap&&!paused&&!calm)world.userData.sea.material.bumpMap.offset.set((performance.now()/9000)%1,(performance.now()/14000)%1);world.userData.sea.position.y=calm?0:Math.sin(performance.now()/1400)*.12;puffStep(paused?0:dt);weather(paused?0:dt,ct.x,Math.max(0,ct.y),ct.z);edges();R.render(scene,cam)}
+ drawFight(dt);seaStep(dt);puffStep(paused?0:dt);weather(paused?0:dt,ct.x,Math.max(0,ct.y),ct.z);edges();shadowTurn();R.render(scene,cam)}
 let last=0,acc=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(mode==='race'&&!paused&&E.log){E.log.frames++;E.log.t2=(E.log.t2||0)+dt;if(dt>.034)E.log.slow++}padMenu(dt);if(!paused){stopT=Math.max(0,stopT-dt);acc+=dt*(stopT>0?.06:1)*(mode==='race'&&me.air&&me.airT>.2&&!calm?.78:1); // big jumps play slightly slowed
+function frame(now){requestAnimationFrame(frame);perf(now-last);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(mode==='race'&&!paused&&E.log){E.log.frames++;E.log.t2=(E.log.t2||0)+dt;if(dt>.034)E.log.slow++}padMenu(dt);if(!paused){stopT=Math.max(0,stopT-dt);acc+=dt*(stopT>0?.06:1)*(mode==='race'&&me.air&&me.airT>.2&&!calm?.78:1); // big jumps play slightly slowed
   while(acc>=DT){tick(DT);acc-=DT}}if(mode!=='menu')hud(dt);hum();music();draw(paused?1:acc/DT,dt)}
 backdrop();screens.home();addEventListener('gamepadconnected',()=>{lastIn='pad'});if(!window.__hold)requestAnimationFrame(frame);

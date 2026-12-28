@@ -13,7 +13,7 @@ function artTex(k,rep){const t=new THREE.CanvasTexture(ART[k]);t.anisotropy=4;if
 
 // ───────────── Renderer ─────────────
 let R=null;try{R=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance'})}catch(e){document.body.textContent='This game needs 3D graphics (WebGL), which this browser has turned off.';throw e}
-R.setPixelRatio(Math.min(devicePixelRatio||1,touch?1.75:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,1,1100);
 const hemi=new THREE.HemisphereLight(0xffffff,0x8a8f70,.7),sun=new THREE.DirectionalLight(0xffffff,.8);
 sun.castShadow=true;sun.shadow.mapSize.set(touch?1024:2048,touch?1024:2048);

@@ -55,3 +55,5 @@ That is 20 pieces (13 built) and 12 shapes (9 built). Two pieces on one track al
 3. No plain ovals. A lap should take the simulated driver 18 seconds or more, and it must turn both ways.
 4. Leave the start straight plain for 24 points of road.
 5. Run `tests/tracks.py` and `tests/pieces.py`, then look at it from the race camera.
+
+A jump never passes over another road: `tests/pieces.py` checks from just before the gap to just after the landing.

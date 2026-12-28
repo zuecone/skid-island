@@ -15,13 +15,13 @@ function bossPlan(b,dt){if(E.arm>0||mode!=='race')return;const ph=SHIELD.at.leng
  if(b.open>0){if((b.open-=dt)<=0){b.wait=.5}return}
  if(b.beat){const m=b.beat;m.t-=dt;if(m.t<=0){strike(b,m);b.last=m;b.beat=null}return}
  if(bz.some(z=>z.k!=='lane'&&z.rel>1.5||z.k==='lane'))return;if((b.wait-=dt)>0)return;
- const pl0=planOf(b);if(b.at>=pl0.length){b.at=0;b.last=null;b.seen=true;b.open=BOSS.open[b.phase];flash('It is open, hit it',1.1);sfx('good');return}
- const[name,kind,lanes]=pl0[b.at++],t=kind==='wall'||kind==='quake'?F*.62:F;b.beat={name,kind,lanes,t,t0:t};beep(kind==='lane'?330:kind==='sweep'?392:262,.12);
+ const pl0=planOf(b);if(b.at>=pl0.length){b.at=0;b.last=null;b.seen=true;b.open=BOSS.open[b.phase];flash('It is open, hit it',1.1);sfx('open');return}
+ const[name,kind,lanes]=pl0[b.at++],t=kind==='wall'||kind==='quake'?F*.62:F;b.beat={name,kind,lanes,t,t0:t};sfx('w'+kind,null,t);
  if(kind==='lane')[...lanes].forEach((c,l)=>{if(c==='X')bz.push({k:'lane',l,t:F,t0:F})});if(kind==='sweep')[...lanes].forEach((c,i)=>bz.push({k:'lane',l:c-1,t:F+i*BOSS.sweep,t0:F+i*BOSS.sweep,n:i+1}))}
 function strike(b,m){b.hitT=.35;b.wait=BOSS.pause[b.phase];if(m.kind==='wall'||m.kind==='quake')bz.push({k:m.kind,lanes:m.lanes,rel:Math.max(12,b.s-absS(me)-(b.type==='rig'?8.8:1)),v:BOSS.wall[b.phase],pad:m.kind==='quake'?1:-1})}
 function struck(kind){if((P.bossT||0)>time||me.dead)return;P.bossT=time+BOSS.safe;hurtMe(BOSS.dmg,kind);E.log.bossHits=(E.log.bossHits||0)+1}
 function bossHits(b,dt){for(const z of bz){
-  if(z.k==='lane'){z.t-=dt;if(z.t<=0&&!z.on){z.on=1;if(b.last&&b.last.kind==='sweep')b.last.done=z.n;if(!calm)shake=Math.min(1,shake+.4);sfx('boom');for(let i=1;i<14;i+=3){const p=roadAt(absS(me)+i,laneMid((me.k+i)%T.n,z.l));if(!sim)fireball(p,1.7)}}
+  if(z.k==='lane'){z.t-=dt;if(z.t<=0&&!z.on){z.on=1;if(b.last&&b.last.kind==='sweep')b.last.done=z.n;if(!calm)shake=Math.min(1,shake+.4);sfx('strike',null,(z.l-1)*.5);for(let i=1;i<14;i+=3){const p=roadAt(absS(me)+i,laneMid((me.k+i)%T.n,z.l));if(!sim)fireball(p,1.7)}}
    if(z.on&&z.t>-.12&&inLane(z.l)&&!(me.air&&me.y-roadY(me)>1.4))struck('blast');continue}
   const was=z.rel;z.rel-=z.v*dt;if(z.pad>=0&&was-3.6>0&&z.rel-3.6<=0&&Math.abs(me.d-laneMid(me.k,z.pad))<laneHalf(me.k)+.6&&!me.air){me.boost=Math.max(me.boost,1.1);sfx('boost');puffAt(me,12,0xffc93c)}
   if(was>0&&z.rel<=0&&!(me.air&&me.y-roadY(me)>1.6)){if(z.k==='quake'){if(!(me.boost>0||P.ramT>0))struck('wave')}else if(Math.abs(me.d-laneMid(me.k,z.lanes.indexOf('.')))>laneHalf(me.k)+BOSS.near)struck('shot')}}

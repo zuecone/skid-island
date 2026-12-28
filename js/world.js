@@ -46,7 +46,7 @@ const leafTex=thin=>canvasTex(128,128,x=>{for(let i=0;i<(thin?150:120);i++){cons
 let W={...WX[0],id:0};
 const setW=(wi,look)=>{const L=LOOKS[look];W={...WX[wi],...(L.base||{}),...((L.wx&&L.wx[wi])||{}),id:wi};W.dark=wi===3||!!W.dark;return W};
 function buildWorld(def,wi,mirror){
- if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();if(o.material.bumpMap)o.material.bumpMap.dispose();if(o.material.emissiveMap)o.material.emissiveMap.dispose();o.material.dispose()}})}
+ if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();if(o.material.bumpMap)o.material.bumpMap.dispose();if(o.material.userData.tex)o.material.userData.tex.dispose();if(o.material.emissiveMap)o.material.emissiveMap.dispose();o.material.dispose()}})}
  world=new THREE.Group();scene.add(world);if(mirror)def={...def,p:def.p.map(p=>[-p[0],p[1],p[2],p[3]])};seed=def.seed||77;setW(wi,def.look);T=makeTrack(def);solids=[];const look=def.look,L=LOOKS[look],rail=def.rail,n=T.n,night=W.dark,snow=wi===2;
  scene.background=new THREE.Color(W.sky);clearAir();
  hemi.intensity=W.amb;sun.intensity=W.sun;sun.color.set(W.sunC);hemi.color.set(night?0x9db8ff:0xffffff);hemi.groundColor.set(0x8a8f70);lightUp3();
@@ -76,7 +76,7 @@ function buildWorld(def,wi,mirror){
  const gg3=GFX&&!ART.ground?grassTex(L.bare):null;const gt=gg3?gg3[0]:ART.ground?artTex('ground',true):canvasTex(256,256,x=>{x.fillStyle='#e9e9e9';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const v=190+rnd()*65|0;x.strokeStyle=`rgba(${v},${v},${v},.8)`;x.lineWidth=1+rnd();const a=rnd()*256,b=rnd()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a+rnd()*8-4,b-3-rnd()*7);x.stroke()}});
  const tm=new THREE.Mesh(tg,rough3({vertexColors:true,map:gt,roughness:.96},gg3&&gg3[1],.09));tm.receiveShadow=true;tm.castShadow=true;world.add(tm);
  const seaT=canvasTex(256,256,x=>{x.fillStyle='#dfe9ea';x.fillRect(0,0,256,256);for(let i=0;i<70;i++){x.strokeStyle=`rgba(255,255,255,${.15+rnd()*.35})`;x.lineWidth=2+rnd()*4;const a=rnd()*256,b=rnd()*256;x.beginPath();x.moveTo(a,b);x.bezierCurveTo(a+14,b-10,a+30,b+10,a+46,b);x.stroke()}});seaT.repeat.set(46,46);
- const sea=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),L.glow?new THREE.MeshBasicMaterial({color:W.sea,map:seaT}):GFX&&!L.solidSea?seaMat():lam(W.sea,{transparent:true,opacity:L.solidSea?1:night?.8:.6,map:L.solidSea?null:seaT}));sea.rotation.x=-Math.PI/2;world.add(sea);world.userData.sea=sea;
+ const sea=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),L.glow?new THREE.MeshBasicMaterial({color:W.sea,map:seaT}):!L.solidSea&&save.sea!==0?waveSea(hgt,w,G0,GS,GN):lam(W.sea,{transparent:true,opacity:L.solidSea?1:night?.8:.6,map:L.solidSea?null:seaT}));sea.rotation.x=-Math.PI/2;world.add(sea);world.userData.sea=sea;
  const deep=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),lam(deepC));deep.rotation.x=-Math.PI/2;deep.position.y=-6.7;world.add(deep);
  // ── road surface
  const base=(!snow&&L.road)||['#2c2e33','#23262c','#7f8890','#262a36'][wi],Hy=l=>(k,o)=>T.H[k]+l+(T.B[k]?T.B[k]*wo(k,o||0):0),solid=i=>T.ty[i]!=='g',tar=i=>solid(i)&&T.ty[i]!=='d',isD=i=>T.ty[i]==='d',X=i=>(i+n)%n,open=i=>!/[xr]/.test(T.sp[i]),plain=i=>tar(i)&&T.plain(i);

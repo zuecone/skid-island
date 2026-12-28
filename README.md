@@ -21,6 +21,9 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before changing how the game looks or play
 | `js/icons.js` | Every icon, and the view of what is on your car |
 | `js/rewards.js` | Pictures of rewards, and the progress bars |
 | `js/bosses.js` | Boss attacks, lanes, the move chart, practice |
+| `js/songs.js` | The songs as numbers: key, chords, drums, tunes |
+| `js/sea.js` | Waves, foam and spray |
+| `js/perf.js` | Frame rate counter and the guard that lowers the picture quality to hold 60 |
 | `js/glow.js` | Tracers, muzzle flashes, hits, fireballs |
 | `js/pieces.js` | Road pieces: forks, ice, tides, belts, crossings |
 | `js/fit.js` | Cuts long lists into pages that fit the window |
