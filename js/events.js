@@ -55,7 +55,7 @@ function startEvent(spec,player,after){
  buildWorld(typeof spec.track==='object'?spec.track:trackById(spec.track),spec.wx,!!E.tw.mirror);
  if(E.tw.fog)scene.fog=new THREE.Fog(W.sky,62,112);
  mode='setup';E.lapPar=parLap();time=0;const LP=LAPS[spec.type];if(LP)E.laps=clamp(Math.round(LP[0]/E.lapPar),LP[1],LP[2]);def.setup();
- if(E.tw.traffic)for(let i=0;i<7;i++)addCar({s:30+i*Math.floor(T.n/8),off:(i%3-1)*3.6,color:COLORS[(i*3)%8],body:(i*2)%KINDS.length,no:'',role:'traffic',skill:.8});
+ if(E.tw.traffic&&E.type!=='knockout')for(let i=0;i<7;i++)addCar({s:30+i*Math.floor(T.n/8),off:(i%3-1)*3.6,color:TRAFFIC,body:(i*2)%KINDS.length,no:'',role:'traffic',skill:.8});
  if(E.tw.minefield)for(let i=0;i<18;i++){const p=roadAt(24+i*(T.n-40)/18,(Math.random()-.5)*10);if(T.ty[p.k]!=='g')zones.push({k:'mine',x:p.x,y:p.y,z:p.z,r:1.7,t:999,arm:0,dmg:10,team:1})}
  mode='count';snap=true;count=spec.quickStart?.05:3.4;paused=false;flashT=0;ui(null);$('hud').hidden=false;$('pads').hidden=!showPads;$('big').textContent='';$('pS').hidden=$('spw').hidden=!def.fight&&!['nova','ram','shield'].includes(carById(P.car).sp);$('bossbar').hidden=spec.type!=='boss';hudT=0;jumpGems();coachReset();audio();if(!spec.quickStart)openBrief()}
 let endT=0;

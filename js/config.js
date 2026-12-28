@@ -47,5 +47,6 @@ const KO=[26,17,1,12];
 // try: bolts for any run you did not give up, so even an early wreck pays towards the next upgrade
 const TOUGH={win:5,boss:15,try:14};
 // The version people see. Big.new things.fixes. See CHANGELOG.md, and tools/version.sh to go back to an old one.
-const VERSION='0.16.0';
-const BUILD=14; // raise this with every balance change, so play data can be compared
+const VERSION='0.17.0';
+const BUILD=15;
+const TRAFFIC=0x9aa3aa; // cars that are only in the way are plain grey, so they never look like racers // raise this with every balance change, so play data can be compared

@@ -1,6 +1,6 @@
 'use strict';
 // ───────────── Menus by keyboard and gamepad ─────────────
-const navBtns=()=>[...(!$('artP').hidden?$('artP'):$('ui')).querySelectorAll('button:not(:disabled)')].filter(b=>b.offsetParent!==null);
+const navBtns=()=>[...(!$('artP').hidden?$('artP'):$('ui')).querySelectorAll('button:not(:disabled),summary')].filter(b=>b.offsetParent!==null);
 function navMove(dx,dy){const l=navBtns();if(!l.length)return;const a=document.activeElement;if(!l.includes(a)){(l.find(b=>b.matches('.hero,.red,.card'))||l[0]).focus();return}
  const r=a.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;let best=1e9,t=null;for(const b of l){if(b===a)continue;const q=b.getBoundingClientRect(),X=clamp(x,q.left,q.right)-x,Y=clamp(y,q.top,q.bottom)-y,along=X*dx+Y*dy;
   if(along<=1&&!(dx?q.left*dx>r.left*dx+4&&Y===0:q.top*dy>r.top*dy+4&&X===0))continue;const off=dx?Math.abs(Y):Math.abs(X),d=Math.abs(along)+off*3;if(d<best){best=d;t=b}}

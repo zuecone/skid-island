@@ -21,6 +21,7 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before changing how the game looks or play
 | `js/icons.js` | Every icon, and the view of what is on your car |
 | `js/rewards.js` | Pictures of rewards, and the progress bars |
 | `js/pieces.js` | Road pieces: forks, ice, tides, belts, crossings |
+| `js/fit.js` | Cuts long lists into pages that fit the window |
 | `js/scenes.js` | Moving pictures of events, signs, road calls |
 | `js/gfx.js` | Detailed graphics: light, surfaces and trackside objects |
 | `js/stats.js` | Records every event, run and choice, and the Stats screen |
@@ -48,6 +49,7 @@ The tests drive the real game with a stand-in player. They need Python, Playwrig
     python3 tests/menufog.py                                 # menus are clear after a foggy event
     python3 tests/knockout.py                                # how long Knockout lasts, and who goes out
     python3 tests/arrows.py                                  # arrows for enemies out of sight
+    python3 tests/fit.py                                     # menus fit the window without scrolling
     python3 tests/pieces.py                                  # every road piece does its job
     python3 tests/memory.py                                  # nothing left on the graphics card between tracks
     python3 tests/tough.py 8                                 # health that grows, and how far the simulated driver gets

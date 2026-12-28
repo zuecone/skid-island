@@ -72,6 +72,7 @@ Normal is the real game. Relaxed is for a gentle time, Brutal for experts, and h
 - **In a race** the middle of the screen belongs to the road. Status sits in the corners. One message at a time.
 - **Camera:** fixed heading, tilted about 52 degrees. Other views are options, never needed.
 - **Motion:** short and springy, and off when the device asks for less motion.
+- **Menus fit the screen.** No scrolling at laptop size or in a narrow side panel. Long lists become pages (`class="pg"`, see `js/fit.js`), second subjects become tabs or fold away, and the main button is always in view. Text stays 12.5 pixels or larger. `tests/fit.py` checks it.
 - **Show it, then say it.** Every event type has a moving picture, every road piece has a sign, and every map shows both. Yellow signs help you, pink ones hurt you. In every picture the car with the yellow arrow is you.
 - **Words:** plain and short. Say what to do, then why. No jargon without an entry in How to play.
 
@@ -121,3 +122,6 @@ Balance changes come from play data or from a player saying what they felt, neve
 | 2026-12-27 | Road pieces: narrow, wide, fork, ice, tide, belts, banked bends, tunnels, crossroads and level crossings, with eight tracks and three themes built round them | Henry asked how many kinds of racetrack we can do. Twelve tracks shared one road shape, so more of them would not have felt different |
 | 2026-12-27 | Moving pictures for events, signs for road pieces, weather and twists, road calls at the top of the race, live stars, and the run drawn as a road | Henry asked for visual aids to show what is happening. The top middle of the race screen is now used, which bends "status sits in the corners". It is one small sign, only when something is close, and Options can turn it off |
 | 2026-12-27 | Version numbers, big.new things.fixes | Henry wants to be able to go back. It stays below 1.0 until the first Steam or iOS release |
+| 2026-12-28 | Menus are sized to the window instead of scrolling. The pit stop moved to its own tab next to the events | Henry asked for menus that fit the screen. The cost is one more press to reach the pit stop, so its tab shows a yellow Repair tag when you are hurt and can pay. Very small windows and phones held sideways still scroll |
+| 2026-12-28 | Thunder Bowl is no longer an oval: an infield with an S-bend and a jump joins the two banked ends. No plain ovals from now on | Henry: "super boring as we're just going in circles". Play data: a 113-second race with laps as short as 14 seconds |
+| 2026-12-28 | Rush hour never comes with Knockout, and traffic is always grey | Henry saw cars on the track that he thought were already out. They were traffic that looked like racers |

@@ -15,7 +15,7 @@ function deal(){ // the events you can choose from next, and the shop
  else{const pool=s===0?['sprint','swarm','brawl','drift']:['sprint','brawl','knockout','swarm','hunt','getaway','drift','outrun','trial'],ty=rshuf(pool).filter(t=>t!==run.lastType),n=3+perk('maps'),rw=rshuf(['part','gun','part','scrap','repair','gun']);
   // always offer at least one fight
   if(!ty.slice(0,n).some(t=>EVENTS[t].fight)){const i=ty.findIndex(t=>EVENTS[t].fight);[ty[0],ty[i]]=[ty[i],ty[0]]}
-  for(let i=0;i<n;i++){const t=pickTrack(),danger=s>0&&rr()<.24,moon=(t.look||trackById(t).look)==='moon';let tw=null;if(s>0&&rr()<(danger?1:.42)){const g=!!t.gen,no=['sprint','trial','knockout','drift'].includes(ty[i]);tw=rpick(Object.keys(TWISTS).filter(k=>!(k==='floaty'&&moon)&&!(k==='crowd'&&no)&&!(k==='payday'&&no)&&!(k==='traffic'&&['outrun','swarm'].includes(ty[i]))&&!(k==='mirror'&&g)))}
+  for(let i=0;i<n;i++){const t=pickTrack(),danger=s>0&&rr()<.24,moon=(t.look||trackById(t).look)==='moon';let tw=null;if(s>0&&rr()<(danger?1:.42)){const g=!!t.gen,no=['sprint','trial','knockout','drift'].includes(ty[i]);tw=rpick(Object.keys(TWISTS).filter(k=>!(k==='floaty'&&moon)&&!(k==='crowd'&&no)&&!(k==='payday'&&no)&&!(k==='traffic'&&['outrun','swarm','knockout'].includes(ty[i]))&&!(k==='mirror'&&g)))}
    run.cards.push({type:ty[i],track:t,wx:sky(t),twist:tw,danger,reward:danger?'rare':rw[i]})}}
  const goods=[];for(const k of['part','part','gun']){const it=makeItem(k,0,goods);if(it)goods.push(it)}
  run.shop=goods.map(i=>({...i,cost:price(i)}))}

@@ -6,7 +6,8 @@ To play or bring back an old version: `sh tools/version.sh 0.12.0` puts a full c
 
 | Version | Commit | What changed |
 | --- | --- | --- |
-| 0.16.0 | latest | Road pieces, eight tracks, three themes, moving pictures for events, road signs and calls, live stars, version numbers. Fixed: city tracks left pictures in memory |
+| 0.17.0 | latest | Menus fit the screen: compact garage, tabs for the pit stop and Quick race, long lists in pages, main button always in view. Thunder Bowl has an infield. No traffic in Knockout, and traffic is grey. The Armoury and Workshop lead back to Run over |
+| 0.16.0 | `4f4e150` | Road pieces, eight tracks, three themes, moving pictures for events, road signs and calls, live stars, version numbers. Fixed: city tracks left pictures in memory |
 | 0.15.0 | `a65bdd4` | Health and armour that grow, new paint finishes, clear garage view |
 | 0.14.0 | `452a5f6` | Detailed graphics |
 | 0.13.0 | `d9a26ca` | Camera further out, arrows for enemies out of sight |

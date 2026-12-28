@@ -38,7 +38,7 @@ One letter in the track data in `js/tracks.js` switches a piece on. The rules ar
 | Hairpin ladder | Goat Steps | Yes |
 | Over and under | Spaghetti Junction | Yes |
 | Island hopping | Island Hop | Yes |
-| Speed oval | Thunder Bowl | 0.16 |
+| Speed bends with an infield | Thunder Bowl | 0.17. The plain oval in 0.16 was boring: 14-second laps in circles |
 | Figure eight on the flat | Slot Car Eight | 0.16 |
 | Street circuit | Old Harbour | 0.16 |
 | Endless, from a number | Uncharted | Yes |
@@ -52,5 +52,6 @@ That is 20 pieces (13 built) and 12 shapes (9 built). Two pieces on one track al
 
 1. Pick one piece as its reason to exist, and one more as a surprise.
 2. No bend tighter than 9.5 units, and no two roads closer than 16.5 unless they are 5.6 apart in height.
-3. Leave the start straight plain for 24 points of road.
-4. Run `tests/tracks.py` and `tests/pieces.py`, then look at it from the race camera.
+3. No plain ovals. A lap should take the simulated driver 18 seconds or more, and it must turn both ways.
+4. Leave the start straight plain for 24 points of road.
+5. Run `tests/tracks.py` and `tests/pieces.py`, then look at it from the race camera.

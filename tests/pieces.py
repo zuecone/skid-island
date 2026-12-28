@@ -14,6 +14,9 @@ with game() as pg:
      on('eight','x');ok('the figure eight crosses once',T.box.length===1);
      for(const t of TRACKS)trackTags(t.id);ok('every new track has a sign of its own',TRACKS.slice(OLD_TRACKS).every(t=>trackTags(t.id).some(c=>'nwsifvktxr'.includes(c))));
      ok('every road piece is explained',Object.entries(PIECE).every(([k,p])=>p.d&&(p.tip||'hLR'.includes(k))));
+     {let slow=[],one=[];for(const t of TRACKS){startEvent({type:'sprint',track:t.id,wx:0,depth:0,quickStart:1},newPlayer({car:'scout',guns:[]}),()=>{});if(E.lapPar<18)slow.push(t.id+' '+E.lapPar.toFixed(1));if(!(T.K.some(k=>k>.02)&&T.K.some(k=>k<-.02)))one.push(t.id)}ok('no lap is too short',!slow.length,slow.join());ok('every track turns both ways',!one.length,one.join())}
+     {startEvent({type:'knockout',track:'palm',wx:0,twist:'traffic',depth:2,quickStart:1},newPlayer({car:'scout',guns:[]}),()=>{});ok('no traffic in a knockout',cars.length===8);botOn();let n=0,left=0;while(mode!=='menu'&&n++<60*70){tick(DT);if(n%60===0){draw(1,DT);if(cars.some(c=>c.out&&(c.m.visible||!c.dead)))left++}}ok('cars that are out are gone',!left)}
+     startEvent({type:'sprint',track:'palm',wx:0,twist:'traffic',depth:2,quickStart:1},newPlayer({car:'scout',guns:[]}),()=>{});ok('traffic is grey',cars.filter(c=>c.role==='traffic').length===7&&cars.every(c=>c.role!=='traffic'||c.color===TRAFFIC));
      return o.join('\\n')}"""))
     now=pg.evaluate("[11,7919,15838,987654321,55555].map(s=>JSON.stringify(genTrack(s,'palm').p.map(q=>q.map(v=>typeof v==='number'?+v.toFixed(3):v))))")
     f=os.path.join(os.path.dirname(__file__),'uncharted.json')
