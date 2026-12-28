@@ -43,16 +43,17 @@ const rad=o=>o===boss?0:o.r||1.7;
 function touching(o,p,r){if(o===boss)return boss.pts.some(q=>dist2(q,p)<(q.r+r)**2);return dist2(o,p)<(rad(o)+r)**2}
 function near(p,range,skip){let b=range*range,t=null;eachFoe(o=>{if(skip&&skip.includes(o))return;const q=aimAt(o),d=dist2(q,p);if(d<b){b=d;t=o}});return t}
 const charged=()=>me.charge>.45||P.over>0;
-function raiseShield(b){b.gates.shift();b.sh=b.sh0=b.maxhp*SHIELD.size;b.shT=SHIELD.max;b.rate*=1.12;b.v+=SHIELD.surge;b.cd=1;flash('Shield up',1.2);sfx('lock');sfx('big');const p=b.pts[0];for(let i=0;i<8;i++)gems.push({x:p.x+(Math.random()-.5)*4,y:me.y+2,z:p.z+(Math.random()-.5)*4,vx:(Math.random()-.5)*14,vz:(Math.random()-.5)*14,t:14})}
+function raiseShield(b){b.gates.shift();b.sh=b.sh0=b.maxhp*SHIELD.size;b.shT=SHIELD.max;flash('Shield up',1.2);sfx('lock');sfx('big');const p=b.pts[0];for(let i=0;i<8;i++)gems.push({x:p.x+(Math.random()-.5)*4,y:me.y+2,z:p.z+(Math.random()-.5)*4,vx:(Math.random()-.5)*14,vz:(Math.random()-.5)*14,t:14})}
 function dropShield(b){b.sh=0;flash('Shield down',1);sfx('crunch');const p=aimAt(b);burst(p,22,0xff3f8a,.8);hitStop(.08)}
 function hurt(o,d,src){if(o.hp<=0||o.dead||(o.blink>0&&o!==boss))return;const S=P.S;if(src!=='foe'){d*=S.dmg*(P.hp<P.S.maxhp*.4?1+S.rage:1);const lk=locked()&&o===aim.t;if(lk)d*=AIM.dmg;const cr=Math.random()<S.crit;if(cr)d*=2;if(E.tw.fragile)d*=2;const cold=o===boss&&boss.sh>0&&!charged()&&by!=='special'&&src!=='ram';if(!sim)tally(o,cold?d*SHIELD.cold:d,(lk||cr)&&!cold)}
+ if(o===boss&&src!=='foe')d*=boss.open>0?BOSS.hard:boss.seen?BOSS.soft:BOSS.first;
  if(o===boss&&src!=='foe'){const b=boss,g=b.maxhp*(b.gates[0]||0);if(b.sh>0){const hot=charged()||src==='ram'&&me.boost>0||by==='special';b.sh-=d*(hot?1:SHIELD.cold);b.hit=hot?.12:.03;if(b.sh<=0)dropShield(b);return}if(b.gates.length&&b.hp-d<=g){d=Math.max(0,b.hp-g);raiseShield(b)}}
  if(src!=='foe')addTo(E.log.out,by||(src==='ram'?'ram':'parts'),Math.min(d,Math.max(0,o.hp)));o.hp-=d;o.hit=.12;if(o.hp<=0)wreck(o,src)}
 function wreck(o,src){const p=aimAt(o);if(src!=='foe'){burst(p,o===boss?40:o.maxhp>50?16:7,o.m?o.color:o===boss?0xf2543d:LOOKS[T.def.look].foes[1],o===boss?1.3:o.maxhp>50?.8:.45);if(o===boss)hitStop(.22);else if(o.maxhp>50)hitStop(.07);sfx(o.maxhp>50?'crunch':'pop')}boom(p,o===boss?9:o.maxhp>90?4:2.2,o===boss?40:0);if(src!=='foe'){E.kills++;P.sp=Math.min(1,P.sp+.035*P.S.spRate);if(P.S.vamp)heal(P.S.vamp);if(src==='ram')E.ramKills++}
  const n=o===boss?26:o.m?5:FOES[o.type].scrap;for(let i=0;i<n;i++)gems.push({x:p.x+(Math.random()-.5)*4,y:Math.min(p.y,me.y+2)+1,z:p.z+(Math.random()-.5)*4,vx:(Math.random()-.5)*14,vz:(Math.random()-.5)*14,t:14});
  if(o.m){o.dead=true;o.deadT=E.def.rivalsBack?3.5:0;o.m.visible=false;if(E.onWreck)E.onWreck(o,src)}
  if(o===boss)E.bossDown=true}
-function boom(p,r,extra){sfx('boom');if(dist2(p,me)<1600)shake=Math.min(1,shake+r*.05);for(let i=0;i<6+r*2+(extra||0);i++){const a=Math.random()*6.28,v=Math.random()*r*4;puff(p.x,p.y+1,p.z,Math.cos(a)*v,Math.sin(a)*v,.6+Math.random()*r*.4,[0xff9a3c,0xffd23c,0x555555,0xff5a2c][Math.random()*4|0])}zones.push({k:'ring',x:p.x,y:p.y+.4,z:p.z,r:0,max:r*1.5,v:r*6,t:.25,col:0xfff0b0})}
+function boom(p,r,extra){sfx('boom');if(dist2(p,me)<1600)shake=Math.min(1,shake+r*.05);fireball(p,r);for(let i=0;i<2+r+(extra||0)*.5;i++){const a=Math.random()*6.28,v=Math.random()*r*4;puff(p.x,p.y+1,p.z,Math.cos(a)*v,Math.sin(a)*v,.6+Math.random()*r*.4,[0xff9a3c,0xffd23c,0x555555,0xff5a2c][Math.random()*4|0])}zones.push({k:'ring',x:p.x,y:p.y+.4,z:p.z,r:0,max:r*1.5,v:r*6,t:.25,col:0xfff0b0})}
 function blast(p,r,d,team){r*=team?1:P.S.splash;boom(p,r*.6);if(team){if(dist2(me,p)<(r+1)**2)hurtMe(d,'blast')}else eachFoe(o=>{if(touching(o,p,r))hurt(o,d,'blast')})}
 function heal(n){P.hp=Math.min(P.S.maxhp,P.hp+n)}
 function hurtMe(d,kind){if(mode!=='race'||P.shield>0||P.ramT>0||me.blink>0||me.dead)return;const c=kind==='touch';if(c&&(P.safe>0||(P.S.ghost&&me.boost>0)))return;if(c)P.safe=.35;
@@ -144,44 +145,39 @@ function fight(dt){ // one tick of everything above
  if(!me.dead&&mode==='race'){if(me.slip>4&&me.hand){E.drift+=dt;P.sp=Math.min(1,P.sp+.075*dt*S.spRate)}P.sp=Math.min(1,P.sp+.012*dt*S.spRate);
   if(S.hot&&me.slip>5&&!me.air&&(P.flame-=dt)<0){P.flame=.14;zones.push({k:'fire',x:me.x-Math.sin(me.a)*1.6,y:me.y,z:me.z-Math.cos(me.a)*1.6,r:1.6,t:1.8,dmg:13*S.hot,team:0})}
   if(S.oil&&me.charge>.6&&!me.air&&(me.oilT-=dt)<0){me.oilT=.5;zones.push({k:'oil',x:me.x-Math.sin(me.a)*2.6,y:me.y,z:me.z-Math.cos(me.a)*2.6,r:2.3,t:9,team:0})}
-  guns(dt);foeStep(dt);if(boss&&boss.hp>0)BOSSES[boss.type].step(boss,dt)}
+  guns(dt);foeStep(dt);if(boss&&boss.hp>0){bossPlan(boss,dt);BOSSES[boss.type].step(boss,dt)}}
  shotStep(dt);zoneStep(dt);gemStep(dt)}
 
 // ───────────── Bosses ─────────────
 const bossBox=(g,c,w,h,d,x,y,z,o)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),o||lam(c),x,y,z);g.add(m);return m};
 const BOSSES={
- rig:{name:'The Night Freight',intro:'A runaway truck. Catch it and take it apart.',hp:2000,time:120,
+ rig:{name:'The Night Freight',intro:'A runaway truck. Catch it and take it apart.',hp:1500,time:120,
   make(b){const g=b.g;b.segs=[];for(let i=0;i<3;i++){const s=new THREE.Group();if(i===0){bossBox(s,0xc92a24,4,3,4,0,2.3,.6);bossBox(s,0xc92a24,3.6,1.7,2.6,0,1.6,3.6);bossBox(s,0x16262f,3.5,1.1,.2,0,3.1,2.66);bossBox(s,0xe3e8eb,4.1,.5,.4,0,.9,5);for(const x of[-1.7,1.7])s.add(mesh(new THREE.CylinderGeometry(.22,.22,3.4,8),lam(0xdfe6ea),x,4,-1))}
     else{bossBox(s,i===1?0x2b3a4a:0x39424c,4.2,3.8,7.4,0,2.9,0);bossBox(s,0xffc93c,4.3,.5,7.5,0,1.3,0);bossBox(s,0xf2543d,.6,.5,.1,-1.6,1.9,-3.76,glowM({color:0xff3a22}));bossBox(s,0xf2543d,.6,.5,.1,1.6,1.9,-3.76,glowM({color:0xff3a22}));if(i===2){b.tur=new THREE.Group();b.tur.position.set(0,5,0);bossBox(b.tur,0x8d98a3,2,1.1,2,0,.3,0);b.tur.add(mesh(new THREE.CylinderGeometry(.25,.25,2.6,8).rotateX(Math.PI/2),lam(0x23262a),0,.4,1.7));s.add(b.tur)}}
     for(const z of[-2,2])for(const x of[-1.8,1.8])s.add(mesh(new THREE.CylinderGeometry(.85,.85,.7,12).rotateZ(Math.PI/2),lam(0x16181b),x,.85,z));g.add(s);b.segs.push(s)}
    b.pts=b.segs.map(()=>({x:0,y:0,z:0,r:3.1}));b.lean=0},
-  step(b,dt){const gap=b.s-absS(me),mad=b.hp<b.maxhp*.5,want=gap<13?Math.max(24,me.vf+5):gap>30?18:27+(mad?2:0);b.v=lerp(b.v,want,dt*1.5);b.s+=b.v*dt/2;b.ph+=dt;const off=Math.sin(b.ph*.7)*2.6;
-   b.segs.forEach((s,i)=>{const p=roadAt(b.s-i*4.4,Math.sin(b.ph*.7-i*.45)*2.6);s.position.set(p.x,p.y,p.z);s.rotation.y=p.a;Object.assign(b.pts[i],{x:p.x,y:p.y+1.6,z:p.z})});
+  step(b,dt){follow(b,dt,20,16);
+   b.segs.forEach((s,i)=>{const w=b.trail,q=w[Math.min(w.length-1,i*9)]||b.off,p=roadAt(b.s-i*4.4,q);s.position.set(p.x,p.y,p.z);s.rotation.y=p.a+clamp((b.off-q)*.05,-.4,.4)*(i?1:0);Object.assign(b.pts[i],{x:p.x,y:p.y+1.6,z:p.z})});
    b.tur.rotation.y=Math.atan2(me.x-b.pts[2].x,me.z-b.pts[2].z)-b.segs[2].rotation.y;
-   if((b.cd-=dt*b.rate)<0){const back=b.pts[2],k=b.n++%3;b.cd=mad?1.5:2.1;if(k===0)for(let i=-1;i<=1;i++){const p=roadAt(b.s-12,i*4+(Math.random()-.5)*2);zones.push({k:'mine',x:p.x,y:p.y,z:p.z,r:1.9,t:14,arm:.5,dmg:16,team:1})}
-    else if(k===1)aimed({x:back.x,y:back.y+3,z:back.z},21,.2,mad?7:5,{dmg:9});else{const n=mad?3:2;for(let i=0;i<n;i++){const p=roadAt(absS(me)+13+i*5,(Math.random()-.5)*9);zones.push({k:'bomb',x:p.x,y:p.y,z:p.z,r:4.2,t:1.25+i*.25,t0:1.25+i*.25,dmg:15,team:1})}}}
    touchBoss(b)}},
  heli:{name:'Eggbeater',intro:'A gunship that will not leave you alone. Watch the ground for its bombs.',hp:1050,time:120,
   make(b){const g=b.g;const body=mesh(new THREE.SphereGeometry(2,16,12),lam(0x3f6a4a));body.scale.set(1,.95,1.6);g.add(body);const gl=mesh(new THREE.SphereGeometry(1.55,14,10),std(0x9fe0ff,.1,.4));gl.position.set(0,.35,1.75);g.add(gl);bossBox(g,0x3f6a4a,.8,.8,6,0,.5,-4.6);bossBox(g,0xffc93c,.3,2.2,1.2,0,1.5,-7.4);
    for(const x of[-1.5,1.5]){bossBox(g,0x23262a,.2,.2,4.4,x,-2.4,0);g.add(mesh(new THREE.CylinderGeometry(.35,.35,2.2,8).rotateX(Math.PI/2),lam(0x23262a),x*1.5,-.6,.8))}b.rot=new THREE.Group();bossBox(b.rot,0x23262a,.5,.12,13,0,0,0);bossBox(b.rot,0x23262a,13,.12,.5,0,0,0);b.rot.position.y=2.4;g.add(b.rot);b.pts=[{x:0,y:0,z:0,r:3.2}]},
-  step(b,dt){const mad=b.hp<b.maxhp*.5,ms=absS(me);b.ph+=dt;b.s=lerp(b.s,ms+11+Math.sin(b.ph*.6)*6,dt*2.2);b.off=lerp(b.off||0,Math.sin(b.ph*.9)*9,dt*2);const p=roadAt(b.s,b.off);const q=b.pts[0];q.x=lerp(q.x||p.x,p.x,dt*5);q.y=lerp(q.y||p.y+8,p.y+6.5+Math.sin(b.ph*2)*.5,dt*4);q.z=lerp(q.z||p.z,p.z,dt*5);b.g.position.set(q.x,q.y,q.z);b.g.rotation.set(.12,Math.atan2(me.x-q.x,me.z-q.z),Math.sin(b.ph*.9)*.2,'YXZ');b.rot.rotation.y+=dt*26;
-   if(b.burst>0&&(b.bt-=dt)<0){b.burst--;b.bt=.11;aimed({x:q.x,y:q.y-1,z:q.z},30,.1,1,{dmg:7,col:0xff5a7a})}
-   if((b.cd-=dt*b.rate)<0){b.cd=mad?1.5:2.2;const k=b.n++%3;if(k===0){b.burst=mad?11:7;b.bt=0}else if(k===1){for(let i=0;i<(mad?6:4);i++){const r=roadAt(ms+7+i*4.5,(i&1?1:-1)*3.2);zones.push({k:'bomb',x:r.x,y:r.y,z:r.z,r:3.9,t:.95+i*.2,t0:.95+i*.2,dmg:11,team:1})}}else for(let i=0;i<(mad?16:11);i++)foeShot(q.x,me.y+.9,q.z,i/(mad?16:11)*6.283,15,{dmg:6})}}},
+  step(b,dt){follow(b,dt,11,8);const p=roadAt(b.s,b.off);const q=b.pts[0];q.x=lerp(q.x||p.x,p.x,dt*5);q.y=lerp(q.y||p.y+8,p.y+6.5+Math.sin(b.ph*2)*.5,dt*4);q.z=lerp(q.z||p.z,p.z,dt*5);b.g.position.set(q.x,q.y,q.z);b.g.rotation.set(.12,Math.atan2(me.x-q.x,me.z-q.z),Math.sin(b.ph*.9)*.2,'YXZ');b.rot.rotation.y+=dt*26}},
  crab:{name:'King Pinch',intro:'A crab the size of a house. Boost through the shockwaves when its claws come down.',hp:1250,time:125,
   make(b){const g=b.g,red=lam(0xe8574a),dk=lam(0xb83a30);const s=mesh(new THREE.SphereGeometry(3.4,18,12),red);s.scale.set(1.35,.62,1);s.position.y=3;g.add(s);const cr=mesh(new THREE.CylinderGeometry(1.5,1.2,1.2,6,1,true),std(0xffc93c,.25,.8,{side:2}));cr.position.y=5.6;g.add(cr);
    for(const x of[-1.1,1.1]){g.add(mesh(new THREE.CylinderGeometry(.16,.16,1.6,6),dk,x,5,2));const e=mesh(new THREE.SphereGeometry(.55,10,8),lam(0xffffff),x,5.8,2.1);g.add(e,mesh(new THREE.SphereGeometry(.26,8,6),lam(0x16181b),x,5.85,2.6))}
    b.legs=[];for(const x of[-1,1])for(let i=0;i<3;i++){const l=new THREE.Group();l.position.set(x*3.6,2.6,(i-1)*1.8);l.add(mesh(new THREE.BoxGeometry(3,.5,.5),dk,x*1.3,.5,0),mesh(new THREE.BoxGeometry(.45,3,.45),dk,x*2.7,-1,0));g.add(l);b.legs.push(l)}
    b.claws=[-1,1].map(x=>{const c=new THREE.Group();c.position.set(x*4.2,3.4,2);c.add(mesh(new THREE.BoxGeometry(.8,.8,3.4),dk,0,0,1.4));const k=mesh(new THREE.SphereGeometry(1.7,12,9),red,0,0,4);k.scale.set(.8,.7,1.3);c.add(k,mesh(new THREE.ConeGeometry(.6,2.4,6).rotateX(Math.PI/2),red,.6,.2,6.3),mesh(new THREE.ConeGeometry(.6,2.4,6).rotateX(Math.PI/2),red,-.6,.2,6.3));g.add(c);return c});b.pts=[{x:0,y:0,z:0,r:4}];b.slam=0},
-  step(b,dt){const gap=b.s-absS(me),mad=b.hp<b.maxhp*.5,want=gap<10?Math.max(22,me.vf+7):gap>26?14:25;b.v=lerp(b.v,want,dt*1.6);b.s+=b.v*dt/2;b.ph+=dt;const p=roadAt(b.s,Math.sin(b.ph*.55)*3);b.g.position.set(p.x,p.y+Math.abs(Math.sin(b.ph*9))*.3,p.z);b.g.rotation.y=p.a+Math.PI;Object.assign(b.pts[0],{x:p.x,y:p.y+2,z:p.z});b.legs.forEach((l,i)=>l.rotation.z=Math.sin(b.ph*14+i*2)*.3);
-   if(b.slam>0){b.slam-=dt;const k=b.slam>.35?1-(b.slam-.35)/.75:-.4;b.claws[b.side].rotation.x=-1.5*k;if(b.slam<.35&&!b.hitG){b.hitG=1;const q=roadAt(b.s-4,b.side?-2.5:2.5);zones.push({k:'wave',x:q.x,y:q.y+.4,z:q.z,r:1,max:26,v:mad?24:20,dmg:8,team:1,done:[],col:0xff5a4a});shake=1;sfx('boom')}}else b.claws.forEach((c,i)=>c.rotation.x=Math.sin(b.ph*3+i)*.18);
-   if((b.cd-=dt*b.rate)<0){b.cd=mad?1.9:2.7;const k=b.n++%3;if(k===0){b.slam=1.1;b.hitG=0;b.side=b.n&1}else if(k===1){for(let i=0;i<(mad?9:7);i++)if(i!==(b.n%5)+1)foeShot(p.x,p.y+1.2,p.z,p.a+Math.PI+(i-(mad?4:3))*.2,20,{dmg:6,r:.9})}else for(let i=0;i<(mad?5:3);i++)addFoe('dart',b.s+i*.6,(i-1)*3)}
+  step(b,dt){follow(b,dt,13,9);const p=roadAt(b.s,b.off);b.g.position.set(p.x,p.y+Math.abs(Math.sin(b.ph*9))*.3,p.z);b.g.rotation.y=p.a+Math.PI;Object.assign(b.pts[0],{x:p.x,y:p.y+2,z:p.z});b.legs.forEach((l,i)=>l.rotation.z=Math.sin(b.ph*14+i*2)*.3);
+   const up=b.beat?1-b.beat.t/b.beat.t0:0,both=b.beat&&b.beat.kind!=='lane';b.claws.forEach((c,i)=>{const on=b.beat&&(both||b.beat.lanes[i?0:2]==='X'||b.beat.lanes[1]==='X');c.rotation.x=lerp(c.rotation.x,on?-1.7*up:b.open>0?.5:b.hitT>0?.55:Math.sin(b.ph*3+i)*.18,Math.min(1,dt*(b.hitT>0?30:12)))});
    touchBoss(b)}}};
 function touchBoss(b){for(const q of b.pts)if(dist2(q,me)<(q.r+1.3)**2){hurtMe(13,'touch');hurt(b,(10+Math.abs(me.vf)*.4)*P.S.ram*(P.ramT>0?4:1)*.34,'ram');me.vx*=.985;me.vz*=.985;break}}
-function addBoss(type){const d=BOSSES[type],b=boss={type,g:new THREE.Group(),hp:1,maxhp:1,s:absS(me)+24,v:20,ph:0,cd:ARM.boss+1,gates:[...SHIELD.at],sh:0,sh0:1,n:0,rate:E.bossRate,hit:0,pts:[]};d.make(b);b.hp=b.maxhp=d.hp*E.foeHp*(.9+E.depth*.2);scene.add(b.g);sim=true;d.step(b,0);sim=false;return b}
+function addBoss(type){bz=[];bmKey='';const d=BOSSES[type],b=boss={type,g:new THREE.Group(),hp:1,maxhp:1,s:absS(me)+24,v:20,ph:0,wait:ARM.boss,beat:null,at:0,phase:0,open:0,hitT:0,off:0,gap:24,trail:[],gates:[...SHIELD.at],sh:0,sh0:1,n:0,rate:E.bossRate,hit:0,pts:[]};d.make(b);b.hp=b.maxhp=d.hp*E.foeHp*(.9+E.depth*.2);scene.add(b.g);sim=true;d.step(b,0);sim=false;return b}
 
 // ───────────── Drawing the fight ─────────────
 function drawFight(dt){const on=E&&P&&mode!=='menu';if(on){const spin=performance.now()/200;
-  for(const s of shots){const a=Math.atan2(s.vx,s.vz);if(s.k==='rocket'){pl.rocket.put(s.x,s.y,s.z,0,a,0,1.2,1.2,1.2,s.col);if(Math.random()<.5&&!paused)puff(s.x,s.y,s.z,0,0,.45,0xffb066)}else if(s.k==='disc')pl.blade.put(s.x,s.y,s.z,0,spin*3,0,1.1,1.6,1.1,0xdfe6ea);else if(s.team){const z=s.r/.55*(1+.12*Math.sin(spin*3+s.x));pl.foeShot.put(s.x,s.y,s.z,0,a,0,z,z,z*1.15,s.col);pl.foeCore.put(s.x,s.y+.25,s.z,0,a,0,z,z,z,0xffffff)}else{const b=s.big||1;pl.shot.put(s.x,s.y,s.z,0,a,0,b,b,s.k==='bee'?1.2:s.k==='shell'?b*1.3:b*4,s.col);if(s.k==='shell'&&!paused)puff(s.x,s.y,s.z,0,0,.7,0xdddddd)}}
+  bossDraw();for(const s of shots)drawShot(s,spin);
   for(const z of zones){if(z.k==='mine'){pl.mine.put(z.x,z.y,z.z,0,0,0,1,1,1,z.team?0xc92a24:0x3a4a55);if(z.team&&Math.sin(spin*2)>0)patch(patchShape(z,2),0,1,0xff3a22,.55,.1)}else if(z.k==='fire'){for(let i=0;i<2;i++){const f=.6+.4*Math.sin(spin*2+z.x+i*2);pl.fire.put(z.x+Math.sin(z.z+i*3)*z.r*.4,z.y+.5+f*.5,z.z+Math.cos(z.x+i*3)*z.r*.4,spin,i,0,z.r*.5*Math.min(1,z.t*2),z.r*.7*f*Math.min(1,z.t*2),z.r*.5*Math.min(1,z.t*2),i?0xffc93c:0xff6a1c)}}
    else if(z.k==='oil'){const l=patchShape(z,z.r,1),a=Math.min(1,z.t),g=Math.min(1,(9-z.t)*5+.3);patch(l,0,g,0x0c0c14,.85*a,.07);patch(l,.3*g,.55*g,0x5a4a8c,.4*a,.09)}else if(z.k==='bomb'){const f=1-z.t/z.t0;const l=patchShape(z,z.r);patch(l,0,f,0xff3a22,.55,.1);patch(l,.88,1,0xffe04a,.9,.13)}
    else if(z.k==='ring'||z.k==='wave'){pl.ring.put(z.x,z.y,z.z,0,0,0,z.r,1,z.r,z.col);if(z.k==='wave')pl.ring.put(z.x,z.y+.3,z.z,0,0,0,z.r*.93,1,z.r*.93,0xffffff)}}
@@ -196,6 +192,6 @@ function drawFight(dt){const on=E&&P&&mode!=='menu';if(on){const spin=performanc
   if(boss){boss.g.visible=boss.hp>0;boss.hit=Math.max(0,boss.hit-dt);if(boss.sh>0&&boss.hp>0)for(const q of boss.pts)pl.bubble.put(q.x,q.y+.6,q.z,0,spin*.3,0,q.r*.46,q.r*.4,q.r*.46,boss.hit>.05?0xffffff:0xff3f8a)}
   let n=0;for(const b of bolts){b.t-=paused?0:dt;if(b.t>0&&n<BN){bp.set(b.p,n*6);n++}}for(let i=bolts.length-1;i>=0;i--)if(bolts[i].t<=0)bolts.splice(i,1);bgeo.setDrawRange(0,n*2);bgeo.attributes.position.needsUpdate=true;
   beamT-=dt;beamM.visible=beamT>0;if(beamT>0){beamM.position.set(me.m.position.x,me.m.position.y+1,me.m.position.z);beamM.rotation.y=aim.rayA;beamM.material.color.set(aim.ray>0?0xffe27a:0xbff0ff)}
-  impactDraw(paused?0:dt)}
- else{bgeo.setDrawRange(0,0);beamM.visible=false;for(const e of numEls)e.hidden=true}
- hazDraw(typeof f==='number'?f:1);patchEnd();cloudEnd();for(const k in pl)pl[k].end();for(const k in foePool)foePool[k].end()}
+  impactDraw(paused?0:dt);glowDraw(paused?0:dt)}
+ else{glowClear();bgeo.setDrawRange(0,0);beamM.visible=false;for(const e of numEls)e.hidden=true}
+ hazDraw(typeof f==='number'?f:1);patchEnd();glowEnd();cloudEnd();for(const k in pl)pl[k].end();for(const k in foePool)foePool[k].end()}

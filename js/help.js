@@ -23,17 +23,14 @@ const GUIDE={
  drift:{do:()=>[`Hold ${ctl('drift')} and steer through the bends to score points.`,'The longer you keep drifting, the more each second is worth.'],lose:'Your score is too low when the timer ends.'},
  outrun:{do:()=>['Stay ahead of the road roller until the timer ends.','The top left shows how far behind you it is.','Steer around the slow cars.'],lose:'You run out of health. Being caught costs a lot of it.'},
  trial:{do:()=>[`Drive ${lapsN('3 or 4')} laps on your own.`,'Only your best lap counts, so use the first one to learn the bends.'],lose:'All your laps are too slow.'},
- boss:{do:()=>[...((E&&BOSS_TIPS[E.boss])||['Point the car at the boss and your guns fire.','Red circles on the road are about to explode. Drive out of them.'])],lose:'It gets away when the timer ends, or you run out of health.'}};
-const BOSS_TIPS={rig:['Get behind the truck and point your car at it.','Its shield goes up twice. Drift or boost to charge your shots, and they will break it.','Red circles on the road are about to explode. Drive out of them.','Steer around the mines it drops.'],
- heli:['Keep driving. It stays ahead of you. Point the car at it to shoot.','Red circles on the road are about to explode. Drive out of them.','Pink shots hurt. Slip between them.'],
- crab:['Stay behind the crab and point your car at it to shoot.','When a claw slams down, a ring races along the road. Be boosting when it reaches you and it cannot hurt you.','Its shots always leave a gap.']};
-const guideHtml=(t,d=E&&mode!=='menu'?E.diff:meta.diff)=>{const g=GUIDE[t],lose=typeof g.lose==='function'?g.lose(d):g.lose;return`<ol class="todo">${g.do().map(x=>`<li>${x}</li>`).join('')}</ol><dl class="rules"><dt>You fail if</dt><dd>${lose}</dd></dl>${starRows(starRules(E&&mode!=='menu'?starCtx(E):{type:t,diff:d}))}`};
+ boss:{do:()=>['Point your car at it and your guns fire.','Its moves always come in the same order. The chart at the top shows what is next.','Its shield goes up twice. Drift or boost to charge your shots and break it.'],lose:'It gets away when the timer ends, or you run out of health.'}};
+const guideHtml=(t,d=E&&mode!=='menu'?E.diff:meta.diff)=>{const g=GUIDE[t],lose=typeof g.lose==='function'?g.lose(d):g.lose;return`<ol class="todo">${g.do().map(x=>`<li>${x}</li>`).join('')}</ol>${t==='boss'?movesHtml(E&&mode!=='menu'&&E.boss||'rig'):''}<dl class="rules"><dt>You fail if</dt><dd>${lose}</dd></dl>${starRows(starRules(E&&mode!=='menu'?starCtx(E):{type:t,diff:d}))}`};
 const gunLine=t=>EVENTS[t].fight?'<span class="tag hot">Shooting: aim by pointing your car</span>':'<span class="tag">Driving only: no shooting in this one</span>';
 
 // ── The briefing. Shown the first two times you meet an event, or always if you ask for it in Options.
 const briefKey=()=>'ev_'+E.type+(E.type==='boss'?'_'+E.boss:'');
 const wantBrief=()=>save.brief==='always'||(save.brief!=='never'&&learned(briefKey())<2)||(E.twist&&!learned('tw_'+E.twist));
-screens.brief=()=>{const inRun=E.after===afterEvent;ui(`<div class="panel"><h2>${icon(E.type)}${E.type==='boss'?BOSSES[E.boss].name:E.def.name}</h2>${showEvent(E.type,E.boss)}${gunLine(E.type)}${guideHtml(E.type)}
+screens.brief=()=>{const inRun=E.after===afterEvent;ui(`<div class="panel"><h2>${icon(E.type)}${E.type==='boss'?BOSSES[E.boss].name:E.def.name}</h2>${E.type==='boss'?'':showEvent(E.type,E.boss)+gunLine(E.type)}${guideHtml(E.type)}
  ${E.twist||E.danger?`<p class="note">${E.twist?`<b>${TWISTS[E.twist][0]}:</b> ${TWISTS[E.twist][1]} `:''}${E.danger?'<b>Danger:</b> tougher enemies, but a rare part if you make it.':''}</p>`:''}
  ${stat('races')<4?`<h3>Controls</h3>${controlsList()}`:kit('Controls',controlsList())}${inRun&&learned('hpnote')<2?'<p class="note"><b>Your health carries over</b> to the next event. If the car is wrecked, the run ends.</p>':''}
  <div class="go">${btn('begin',lastIn==='keys'&&!showPads?'Start (Enter)':'Start','red')}${btn('unbegin','Back')}</div></div>`,'brief')};

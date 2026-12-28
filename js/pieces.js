@@ -25,18 +25,21 @@ const TONE={good:0xffc93c,bad:0xff3f8a,'':0xffffff};
 
 // Works out widths, slopes, crossings and forks for a track that has just been laid out
 function shapeRoad(t,def){const n=t.n,X=i=>(i%n+n)%n,blur=(a,r)=>a.map((_,i)=>{let s=0;for(let j=-r;j<=r;j++)s+=a[X(i+j)];return s/(2*r+1)}),has=(i,c)=>t.sp[X(i)].includes(c),mark=(i,c)=>{if(!has(i,c))t.sp[X(i)]+=c},level=(k,y,a,b)=>{for(let j=-b;j<=b;j++){const q=X(k+j);t.H[q]=lerp(y,t.H[q],ss(a,b,Math.abs(j)))}};
- t.cross=[];t.box=[];
+ if(def.arena)t.sp=t.sp.map(s=>s.replace(/[nsvfi]/g,''));t.cross=[];t.box=[];
  // the railway on the level
  if(def.rail!==undefined)for(let i=0;i<n;i++){const a=t.P[i].z-def.rail,b=t.P[X(i+1)].z-def.rail;if(a*b<=0&&t.H[i]<3.2&&!t.ty[i]){level(i,1.14,5,16);for(let j=-4;j<=4;j++)mark(i+j,'r');t.cross.push({k:i,x:t.P[i].x})}}
  // the track meets itself on the level
  if(def.cross)for(let i=0;i<n;i++)for(let j=i+24;j<n-(i<24?24-i:0);j++){if(Math.hypot(t.P[i].x-t.P[j].x,t.P[i].z-t.P[j].z)>1.5||Math.abs(t.H[i]-t.H[j])>2.6||t.box.some(b=>Math.abs(b.k-i)<20))continue;const y=(t.H[i]+t.H[j])/2;level(i,y,9,20);level(j,y+.03,9,20);for(let q=-6;q<=6;q++){mark(i+q,'x');mark(j+q,'x')}t.box.push({k:i,j})}
  t.secs=[];for(const c of'nwsifvktxr')for(let i=0;i<n;i++)if(has(i,c)&&!has(i-1,c)){let l=0;while(has(i+l,c)&&l<n)l++;t.secs.push({c,a:i,len:l})}
- t.W=blur(blur(t.sp.map(s=>s.includes('n')?SHAPE.narrow:s.includes('w')?SHAPE.wide:s.includes('s')?SHAPE.fork:ROAD),5),3).map(w=>Math.abs(w-ROAD)<.03?ROAD:w);
+ t.W=blur(blur(t.sp.map(s=>s.includes('n')?SHAPE.narrow:s.includes('w')?SHAPE.wide:s.includes('s')?SHAPE.fork:ROAD),5),3).map((w,i)=>def.arena?arenaW(t,i):w).map(w=>Math.abs(w-ROAD)<.03?ROAD:w);
  const lean=Array(n).fill(0);for(const q of t.secs)if(q.c==='k'){let s=0;for(let i=0;i<q.len;i++)s+=t.K[X(q.a+i)];for(let i=0;i<q.len;i++)lean[X(q.a+i)]=Math.sign(s)*SHAPE.bank}t.B=blur(blur(lean,8),5).map(b=>Math.abs(b)<.003?0:b);
  t.G=t.H.slice();t.H=t.H.map((h,i)=>h+Math.abs(t.B[i])*t.W[i]);
  // forks: an island a little off centre, so one side is narrow
  t.M=Array(n).fill(0);t.C=Array(n).fill(0);t.F=Array(n).fill(0);let f=0;for(const q of t.secs)if(q.c==='s'){const c=(f++&1?-1:1)*2.7;q.side=Math.sign(c);for(let i=-18;i<q.len;i++)t.F[X(q.a+i)]=c;for(let i=6;i<q.len-6;i++){t.M[X(q.a+i)]=1.5*Math.min(1,(i-5)/5,(q.len-6-i)/5);t.C[X(q.a+i)]=c}}
+ if(def.arena)t.W=blur(t.W.map((_,i)=>{let m=99;for(let j=-6;j<=6;j++)m=Math.min(m,t.W[X(i+j)]);return m}),6).map(w=>Math.max(ROAD,w));
  t.plain=i=>{i=X(i);return!t.sp[i]&&t.W[i]===ROAD&&!t.B[i]};return t}
+// The widest road that still fits here: not into the next stretch, not inside a tight bend, and normal at jumps
+const arenaW=(t,i)=>{if(t.gaps.some(g=>{const d=(i-g.g+t.n)%t.n;return d<26||d>t.n-14}))return ROAD;let m=1e9;const p=t.P[i];for(let j=0;j<t.n;j+=2){const d=Math.min((j-i+t.n)%t.n,(i-j+t.n)%t.n);if(d<24||Math.abs(t.H[i]-t.H[j])>5)continue;m=Math.min(m,Math.hypot(t.P[j].x-p.x,t.P[j].z-p.z))}return clamp(Math.min(BOSS.wide,m/2-1.7,.92/Math.max(.001,Math.abs(t.K[i]))-1),ROAD,BOSS.wide)};
 // Offsets are written for the normal width. This stretches or squeezes them where the road is wider or narrower.
 const wo=(k,o)=>{const w=T.W[k];if(w===ROAD)return o;const a=Math.abs(o),s=Math.sign(o);return s*(a>=ROAD-1.5?a+w-ROAD:a*w/ROAD)};
 const tideAt=t=>.5-.5*Math.cos(t/SHAPE.tide*Math.PI*2);const clock=()=>mode==='menu'?performance.now()/1000:time;

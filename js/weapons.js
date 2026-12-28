@@ -21,15 +21,15 @@ let stopT=0,sparksN=0;const flares=[],chunks=[],numbers=[];
 function kick(g,back,shk){if(sim)return;g.kick=1;if(!calm)shake=Math.min(1,shake+shk);if(back){me.vx-=Math.sin(me.a)*back;me.vz-=Math.cos(me.a)*back}}
 function muzzle(a,s,col){if(sim)return;if(flares.length<12)flares.push({x:me.x+Math.sin(a)*2.1,y:me.y+1.9,z:me.z+Math.cos(a)*2.1,a,s,col,t:.07})}
 function shove(o,vx,vz,f){if(o===boss)return;const v=Math.hypot(vx,vz)||1;if(o.m){o.vx+=vx/v*f*.5;o.vz+=vz/v*f*.5}else if(o.type!=='turret'&&o.type!=='tank'){o.x+=vx/v*f*.16;o.z+=vz/v*f*.16}}
-function sparks(x,y,z,vx,vz,n,col){for(let i=0;i<n&&chunks.length<90;i++)chunks.push({x,y,z,vx:-vx*.12+(Math.random()-.5)*15,vy:4+Math.random()*8,vz:-vz*.12+(Math.random()-.5)*15,s:.14+Math.random()*.12,t:.35,col,r:Math.random()*6,glow:1})}
+function sparks(x,y,z,vx,vz,n,col){if(!sim)flashAt(x,y,z,n>6?3.4:1.5,col);for(let i=0;i<n&&chunks.length<90;i++)chunks.push({x,y,z,vx:-vx*.12+(Math.random()-.5)*15,vy:4+Math.random()*8,vz:-vz*.12+(Math.random()-.5)*15,s:.14+Math.random()*.12,t:.35,col,r:Math.random()*6,glow:1})}
 function burst(p,n,col,sz){for(let i=0;i<n&&chunks.length<90;i++){const a=Math.random()*6.28,v=5+Math.random()*14;chunks.push({x:p.x,y:p.y+1,z:p.z,vx:Math.sin(a)*v,vy:7+Math.random()*11,vz:Math.cos(a)*v,s:sz*(.5+Math.random()*.8),t:1.1,col:i%3?col:0x2b2f34,r:Math.random()*6})}}
 function hitStop(s){if(!calm)stopT=Math.max(stopT,s)}
 function tally(o,d,big){if(save.nums===false||d<.5)return;const n=numbers.find(q=>q.o===o&&q.age<.35);if(n){n.v+=d;n.age=0;n.big=n.big||big;n.pop=1}else if(numbers.length<14){const p=aimAt(o);numbers.push({o,v:d,age:0,big,pop:1,x:p.x,y:p.y,z:p.z})}}
 const numBox=$('nums'),numEls=Array.from({length:14},()=>{const s=document.createElement('span');s.hidden=true;numBox.appendChild(s);return s}),nv=new THREE.Vector3();
 function impactDraw(dt){
- for(const f of flares){pl.fire.put(f.x,f.y,f.z,0,f.a,0,f.s*.55,f.s*.55,f.s*1.5,f.col);pl.shot.put(f.x,f.y,f.z,0,f.a,0,f.s*1.2,f.s*1.2,f.s*3,0xffffff);f.t-=dt}
+ for(const f of flares){const k=f.t/.07,l=f.s*(1.6+k);dot3(f.x,f.y,f.z,f.s*2.6*k+.6,f.col,.9*k);dot3(f.x,f.y,f.z,f.s*1.1*k+.3,0xffffff,k);for(const[d,m]of[[0,2.2],[.5,1.1],[-.5,1.1],[1.4,.7],[-1.4,.7]]){const S=Math.sin(f.a+d),C=Math.cos(f.a+d);streak(f.x+S*l*m,f.y,f.z+C*l*m,S,0,C,l*m,f.s*.75,f.col,k)}f.t-=dt}
  for(let i=flares.length-1;i>=0;i--)if(flares[i].t<=0)flares.splice(i,1);
- for(const c of chunks){c.t-=dt;c.vy-=34*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;if(c.y<me.y-.2&&c.vy<0&&!c.glow){c.y=me.y-.2;c.vy*=-.4;c.vx*=.6;c.vz*=.6}c.r+=dt*9;const s=c.s*Math.min(1,c.t*4);(c.glow?pl.shot:pl.chunk).put(c.x,c.y,c.z,c.r,c.r*.7,0,c.glow?s*2:s,c.glow?s*2:s*.6,c.glow?s*2:s,c.col)}
+ for(const c of chunks){c.t-=dt;c.vy-=34*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;if(c.y<me.y-.2&&c.vy<0&&!c.glow){c.y=me.y-.2;c.vy*=-.4;c.vx*=.6;c.vz*=.6}c.r+=dt*9;const s=c.s*Math.min(1,c.t*4);if(c.glow){const v=Math.hypot(c.vx,c.vy,c.vz)||1;streak(c.x,c.y,c.z,c.vx/v,c.vy/v,c.vz/v,Math.min(2.6,v*.09),.34,c.col,Math.min(1,c.t*5))}else pl.chunk.put(c.x,c.y,c.z,c.r,c.r*.7,0,s,s*.6,s,c.col)}
  for(let i=chunks.length-1;i>=0;i--)if(chunks[i].t<=0)chunks.splice(i,1);
  // the lock: four corners that close in on the target, white while locking and yellow when locked
  const t=aim.t;if(t&&mode==='race'&&!me.dead){const q=aimAt(t),m=t.m&&t.m.position,x=m?m.x:q.x,y=(m?m.y:q.y)+1.2,z=m?m.z:q.z,L=locked(),r=(t===boss?3.6:Math.max(1.9,rad(t)*1.25))+(1-aim.k)*2.4,face=Math.atan2(cam.position.x-ct.x,cam.position.z-ct.z),c=L?0xffc93c:0xffffff,s=Math.sin(face),k=Math.cos(face),w=L?.34:.22,l=r*.62;

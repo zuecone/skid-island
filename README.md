@@ -20,6 +20,8 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before changing how the game looks or play
 | `js/hazards.js` | Boost strips and the moving danger of each theme |
 | `js/icons.js` | Every icon, and the view of what is on your car |
 | `js/rewards.js` | Pictures of rewards, and the progress bars |
+| `js/bosses.js` | Boss attacks, lanes, the move chart, practice |
+| `js/glow.js` | Tracers, muzzle flashes, hits, fireballs |
 | `js/pieces.js` | Road pieces: forks, ice, tides, belts, crossings |
 | `js/fit.js` | Cuts long lists into pages that fit the window |
 | `js/scenes.js` | Moving pictures of events, signs, road calls |

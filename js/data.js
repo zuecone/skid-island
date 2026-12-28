@@ -124,3 +124,17 @@ const TWISTS={
 const DIFF=[{name:'Relaxed',text:'Finish in the top 4. The car gets a little repair after every event. Fewer bolts.',hp:1,dmg:1.1,skill:.06,need:4,heal:8,bolts:.75,more:1},
  {name:'Normal',text:'Finish in the top 3. Enemies hit harder and nothing repairs itself.',hp:1.15,dmg:1.3,skill:.13,need:3,heal:0,bolts:1,more:1.2},
  {name:'Brutal',text:'Finish in the top 2. For people who like losing. More bolts.',hp:1.35,dmg:1.65,skill:.18,need:2,heal:0,bolts:1.5,more:1.4}];
+
+// What every boss does, always in this order, once round per phase and then again. X is a lane that gets hit, a dot is safe.
+// lane: marked lanes blow up. wall: a wall of shots with a gap. sweep: all three lanes, one after another. quake: a wave over the whole road that you boost through.
+const BOSS_PLAN={
+ rig:[[['Exhaust','lane','X.X'],['Exhaust','lane','.X.'],['Crates','wall','X.X']],
+  [['Crates','wall','.XX'],['Crates','wall','XX.'],['Exhaust','lane','X.X'],['Jackknife','sweep','123']],
+  [['Jackknife','sweep','123'],['Crates','wall','X.X'],['Exhaust','lane','.XX'],['Exhaust','lane','XX.'],['Jackknife','sweep','321']]],
+ heli:[[['Bombs','lane','XX.'],['Bombs','lane','.XX'],['Gun run','sweep','123']],
+  [['Gun run','sweep','321'],['Bullet curtain','wall','X.X'],['Bombs','lane','X.X'],['Bombs','lane','.X.']],
+  [['Bullet curtain','wall','.XX'],['Gun run','sweep','123'],['Bombs','lane','X.X'],['Bullet curtain','wall','XX.'],['Gun run','sweep','321']]],
+ crab:[[['Pinch','lane','X..'],['Pinch','lane','..X'],['Stomp','quake','XXX']],
+  [['Pinch','lane','X.X'],['Bubbles','wall','XX.'],['Stomp','quake','XXX'],['Pinch','lane','.X.']],
+  [['Bubbles','wall','.XX'],['Pinch','lane','XX.'],['Stomp','quake','XXX'],['Bubbles','wall','X.X'],['Stomp','quake','XXX']]]};
+const MOVE_HELP={lane:'Pink lanes blow up. Follow the yellow arrows.',wall:'Drive through the gap.',sweep:'One by one. Slip into the first after it blows.',quake:'Take the yellow pad and boost through.'};

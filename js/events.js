@@ -52,12 +52,12 @@ function startEvent(spec,player,after){
  E.end=(ok,stars,text)=>{if(E.over)return;E.over=true;E.res={ok,stars,text,wreck:me.dead};mode='done';endT=ok?2.2:1.9;flash(ok?(stars===3?'Brilliant':'Done'):me.dead?'Wrecked':'Failed',2);sfx(ok?'good':'bad')};
  E.onLap=c=>{if(c.lap>=E.laps){c.done=time;if(c===me)def.lap()}else if(c===me&&c.lap===E.laps-1&&c.lap>0)flash('Last lap')};
  clearFight();clearCars();P=player;E.log=newLog();P.taken=0;P.shield=P.ramT=P.safe=0;P.sp=Math.min(P.sp,1);
- buildWorld(typeof spec.track==='object'?spec.track:trackById(spec.track),spec.wx,!!E.tw.mirror);
+ {const d=typeof spec.track==='object'?spec.track:trackById(spec.track);buildWorld(spec.type==='boss'?{...(d.gen&&!d.p?genTrack(d.gen,d.look):d),arena:1}:d,spec.wx,!!E.tw.mirror)}
  if(E.tw.fog)scene.fog=new THREE.Fog(W.sky,62,112);
  mode='setup';E.lapPar=parLap();time=0;const LP=LAPS[spec.type];if(LP)E.laps=clamp(Math.round(LP[0]/E.lapPar),LP[1],LP[2]);def.setup();
  if(E.tw.traffic&&E.type!=='knockout')for(let i=0;i<7;i++)addCar({s:30+i*Math.floor(T.n/8),off:(i%3-1)*3.6,color:TRAFFIC,body:(i*2)%KINDS.length,no:'',role:'traffic',skill:.8});
  if(E.tw.minefield)for(let i=0;i<18;i++){const p=roadAt(24+i*(T.n-40)/18,(Math.random()-.5)*10);if(T.ty[p.k]!=='g')zones.push({k:'mine',x:p.x,y:p.y,z:p.z,r:1.7,t:999,arm:0,dmg:10,team:1})}
- mode='count';snap=true;count=spec.quickStart?.05:3.4;paused=false;flashT=0;ui(null);$('hud').hidden=false;$('pads').hidden=!showPads;$('big').textContent='';$('pS').hidden=$('spw').hidden=!def.fight&&!['nova','ram','shield'].includes(carById(P.car).sp);$('bossbar').hidden=spec.type!=='boss';hudT=0;jumpGems();coachReset();audio();if(!spec.quickStart)openBrief()}
+ mode='count';snap=true;count=spec.quickStart?.05:3.4;paused=false;flashT=0;ui(null);$('hud').hidden=false;$('pads').hidden=!showPads;$('big').textContent='';$('pS').hidden=$('spw').hidden=!def.fight&&!['nova','ram','shield'].includes(carById(P.car).sp);$('bossbar').hidden=$('bmove').hidden=spec.type!=='boss';hudT=0;jumpGems();coachReset();audio();if(!spec.quickStart)openBrief()}
 let endT=0;
 function eventOver(){const r=E.res,e=E;r.track=e.track&&(e.track.gen&&!/^g\d/.test(e.track.id)?trackKey(e.track):e.track.id||e.track);r.rules=starRules(starCtx(e));r.mine=r.wreck?'your car was wrecked':yourResult(e);noteEvent(r.wreck?'wreck':r.ok?'pass':'fail');gfxCheck(e.log);if(r.ok)e.scrap+=gems.filter(g=>!g.air).length*(e.type==='boss'?1:.5)*P.S.scrap; // sweep up what was left
  if(e.def.stop)e.def.stop();

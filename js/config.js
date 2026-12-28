@@ -37,6 +37,11 @@ const AIM={cone:.6,wide:1.15,range:46,lock:.75,driftLock:2,grace:.35,keep:.5,dmg
 const ZOOM=[.85,1.24,1.55];
 // Seconds before weapons work at the start of an event. Your own first drift boost arms your guns sooner.
 const ARM={brawl:6,hunt:3,getaway:3,swarm:1.2,boss:3};
+// Boss fights. Three numbers are for the three phases. warn: seconds an attack is marked before it lands. pause: between attacks.
+// open: seconds the boss is wide open after its sequence. soft and hard: how much your hits count while it attacks and while it is open. first: the same, until it has shown all its moves once in this part.
+// wall: how fast a wall of shots comes at you (road points a second). wide: half the width of the road. safe: seconds you cannot be hit again.
+// sweep: seconds between lanes going off. near: how far into a bad lane you can be and still get away with it.
+const BOSS={warn:[1.55,1.4,1.25],pause:[.5,.42,.35],open:[3.4,3,2.7],soft:.7,first:.3,hard:1.75,wall:[8,9,10],wide:9.4,dmg:15,safe:1.2,sweep:.85,near:1.1};
 // Bosses raise a shield at these parts of their health. Only charged shots, boosts and specials do full damage to it.
 const SHIELD={at:[.67,.34],size:.13,cold:.12,max:15,surge:15};
 // Laps: about this many seconds of racing, so short tracks get more laps. [seconds, fewest, most]
@@ -47,6 +52,6 @@ const KO=[26,17,1,12];
 // try: bolts for any run you did not give up, so even an early wreck pays towards the next upgrade
 const TOUGH={win:5,boss:15,try:14};
 // The version people see. Big.new things.fixes. See CHANGELOG.md, and tools/version.sh to go back to an old one.
-const VERSION='0.17.0';
-const BUILD=15;
+const VERSION='0.18.0';
+const BUILD=16;
 const TRAFFIC=0x9aa3aa; // cars that are only in the way are plain grey, so they never look like racers // raise this with every balance change, so play data can be compared
